@@ -4,14 +4,12 @@
   const forwardWords = /(?<![\p{L}\p{N}‑-])(?:а|без|в|вдоль|вместо|вне|внутри|во|вокруг|да|для|до|если|за|и|из|из-за|из-под|изо|или|к|как|ко|кроме|либо|между|на|над|не|ни|но|о|об|обо|около|от|ото|перед|по|под|после|при|про|против|ради|с|со|среди|у|через|что|чтобы) (?=[\p{L}\p{N}«„“"(])/giu;
   const trailingParticles = /(?<=[\p{L}\p{N}»”]) (?=(?:б|бы|ж|же|ли|ль)(?![\p{L}\p{N}‑-]))/giu;
   const numericSpaces = /(?<=\d) (?=\d{3}(?!\d)|[₽%]|(?:кг|г|л|мл|мм|см|м|мин|ч)(?!\p{L}))/giu;
-  const punctuationSpaces = /(?<=\S) (?=—(?:\s|$))/gu;
 
   function withNonbreakingSpaces(text) {
     return text
       .replace(forwardWords, match => match.slice(0, -1) + nbsp)
       .replace(trailingParticles, nbsp)
-      .replace(numericSpaces, nbsp)
-      .replace(punctuationSpaces, nbsp);
+      .replace(numericSpaces, nbsp);
   }
 
   function typeset(element) {

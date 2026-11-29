@@ -59,7 +59,7 @@
       --edge: 64px;
       --columns: 12;
       --half-grid: 6;
-      --grid-gap: 32px;
+      --grid-gap: 48px;
       --section-space: 88px;
       --heading-space: 40px;
       --panel-space: 32px;
@@ -82,8 +82,6 @@
     *, *::before, *::after { box-sizing: border-box; }
     body { margin: 0; font-size: var(--type-body); line-height: 1.55; }
     :where(p, h1, h2, h3, li, dd) {
-      hyphens: auto;
-      hyphenate-limit-chars: 8 4 3;
       overflow-wrap: break-word;
     }
     :where(p, li, dd) { text-wrap: pretty; }
@@ -199,7 +197,13 @@
     .situation-pair { align-items: start; row-gap: var(--heading-space); }
 
     @media (min-width: 761px) {
-      .situation-pair { column-gap: clamp(48px, 5vw, 72px); }
+      .situation-pair { row-gap: 0; }
+      .situation {
+        display: grid;
+        grid-row: span 3;
+        grid-template-rows: subgrid;
+        align-items: start;
+      }
     }
 
     .situation-image {
@@ -242,7 +246,7 @@
       padding: 8px 16px;
       border: 0;
       border-radius: var(--radius);
-      background: var(--paper);
+      background: var(--sand);
       color: var(--chocolate);
       font-size: var(--type-ui);
       font-weight: 600;
@@ -254,11 +258,14 @@
 
     .demo-panel [hidden] { display: none; }
     .quiz-stage {
-      position: relative;
       display: grid;
-      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-template-areas: "questions scene";
-      gap: clamp(24px, 5vw, 72px);
+      gap: var(--grid-gap);
+      padding: var(--panel-space);
+      border: var(--stroke) solid var(--rule);
+      border-radius: var(--radius);
+      background: var(--paper);
       overflow-anchor: none;
     }
     .quiz-questions { grid-area: questions; min-width: 0; }
@@ -269,7 +276,7 @@
       margin: 0;
       overflow: hidden;
       border-radius: var(--radius);
-      background: var(--paper);
+      background: var(--sand);
     }
     .quiz-scene img {
       position: absolute;
@@ -506,7 +513,7 @@
       text-wrap: pretty;
     }
 
-    .process-example { width: min(100%, 448px); margin: 0 auto; }
+    .process-example { width: min(100%, 448px); margin: 0; }
     .process-photo { padding: clamp(16px, 3vw, 32px); background: var(--ivory); }
     .process-photo img { display: block; width: 100%; height: auto; aspect-ratio: 1; background: var(--sand); }
 
@@ -536,12 +543,6 @@
         to { opacity: 1; transform: none; }
       }
 
-      .situation-arrival {
-        transition: opacity .52s ease, transform .62s cubic-bezier(.22,.72,.27,1);
-      }
-
-      .situation-arrival.is-approaching { opacity: .4; transform: translateY(16px); }
-
       .process-steps li::after {
         transform-origin: top;
         transition: transform .54s cubic-bezier(.25,.6,.3,1);
@@ -550,17 +551,6 @@
       .process-steps li:nth-child(2)::after { transition-delay: .22s; }
       .process-steps.is-approaching li::after { transform: scaleY(0); }
 
-      @supports (animation-timeline: view()) {
-        .art {
-          animation: box-handoff linear both;
-          animation-timeline: view();
-          animation-range: exit 0% exit 90%;
-        }
-
-        @keyframes box-handoff {
-          to { transform: translateY(-18px); }
-        }
-      }
     }
 
     .copy, .actions { grid-column: 1 / span var(--half-grid); z-index: 1; }
@@ -936,7 +926,7 @@
         --edge: 32px;
         --columns: 8;
         --half-grid: 4;
-        --grid-gap: 24px;
+        --grid-gap: 32px;
         --section-space: 72px;
         --heading-space: 32px;
         --panel-space: 24px;
@@ -983,10 +973,8 @@
         grid-column: 1 / -1;
         grid-row: 2;
         --gift-stage: clamp(270px, min(75vw, 43svh), 420px);
-        min-height: var(--gift-stage);
-        transition: min-height .34s cubic-bezier(.25,.75,.3,1);
+        min-height: calc(var(--gift-stage) + 48px);
       }
-      .art[data-open="true"] { min-height: calc(var(--gift-stage) + 48px); }
       .gift-why-trigger { inset-inline-end: 0; }
       .visual { inset: -10px calc(-1 * var(--edge)) auto; height: calc(var(--gift-stage) - 7px); }
       .gift-trigger { inset: 4% -2% var(--hero-cue-bottom); }
@@ -1027,12 +1015,18 @@
       .art { --hero-cue-bottom: -44px; }
       .gift-cue { gap: 6px; font-size: .75rem; }
       .gift-cue-icon { width: 28px; height: 28px; }
+      .quiz-actions { gap: 8px; }
+      #quiz-next { padding-inline: 12px; }
     }
 
     @media (max-width: 419px) and (max-height: 760px) {
       .copy { padding-top: 16px; }
       .lead { margin-top: 12px; }
-      .art { --gift-stage: clamp(208px, 64vw, 260px); --hero-cue-bottom: -24px; }
+      .art {
+        --gift-stage: clamp(208px, 64vw, 260px);
+        --hero-cue-bottom: -24px;
+        min-height: calc(var(--gift-stage) + 16px);
+      }
       .actions { margin-top: 28px; }
     }
 
@@ -1084,14 +1078,14 @@
     </div>
     <section class="section-band situations" id="situations" aria-labelledby="situations-title">
       <div class="site-shell">
-        <h2 class="section-title situation-arrival" id="situations-title">В избранном уже двенадцать вещей. <span>Подарка пока нет.</span></h2>
+        <h2 class="section-title" id="situations-title">В избранном уже двенадцать вещей. <span>Подарка пока нет.</span></h2>
         <div class="situation-pair site-grid">
-          <article class="situation situation-arrival">
+          <article class="situation">
             <h3 class="section-subtitle">Уже многое дарили</h3>
             <img class="situation-image" src="src/assets/imenno-situation-gifted-editorial.jpg" width="1200" height="800" loading="lazy" decoding="async" alt="Стопка книг, чай и плед на деревянном столе">
             <p>«Маме уже дарила книги, чай и плед. Хочется придумать что-то новое».</p>
           </article>
-          <article class="situation situation-arrival">
+          <article class="situation">
             <h3 class="section-subtitle">Плохо знаете вкусы</h3>
             <img class="situation-image" src="src/assets/imenno-situation-colleague-editorial.jpg" width="1200" height="800" loading="lazy" decoding="async" alt="Чашка кофе рядом с блокнотом и ручкой">
             <p>«У коллеги день рождения. Хочется выбрать что-то уместное, а я знаю только, что она любит кофе».</p>
@@ -3425,6 +3419,7 @@
     });
 
     if ("IntersectionObserver" in window && !motion.matches) {
+      const processSteps = document.querySelector(".process-steps");
       const arrivals = new IntersectionObserver((entries, observer) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
@@ -3433,10 +3428,8 @@
         });
       }, { rootMargin: "0px 0px -28px 0px" });
 
-      document.querySelectorAll(".situation-arrival, .process-steps").forEach((block) => {
-        block.classList.add("is-approaching");
-        arrivals.observe(block);
-      });
+      processSteps.classList.add("is-approaching");
+      arrivals.observe(processSteps);
     }
 
     whyTrigger.addEventListener("click", () => whyDialog.showModal());
@@ -3559,14 +3552,12 @@
   const forwardWords = /(?<![\p{L}\p{N}‑-])(?:а|без|в|вдоль|вместо|вне|внутри|во|вокруг|да|для|до|если|за|и|из|из-за|из-под|изо|или|к|как|ко|кроме|либо|между|на|над|не|ни|но|о|об|обо|около|от|ото|перед|по|под|после|при|про|против|ради|с|со|среди|у|через|что|чтобы) (?=[\p{L}\p{N}«„“"(])/giu;
   const trailingParticles = /(?<=[\p{L}\p{N}»”]) (?=(?:б|бы|ж|же|ли|ль)(?![\p{L}\p{N}‑-]))/giu;
   const numericSpaces = /(?<=\d) (?=\d{3}(?!\d)|[₽%]|(?:кг|г|л|мл|мм|см|м|мин|ч)(?!\p{L}))/giu;
-  const punctuationSpaces = /(?<=\S) (?=—(?:\s|$))/gu;
 
   function withNonbreakingSpaces(text) {
     return text
       .replace(forwardWords, match => match.slice(0, -1) + nbsp)
       .replace(trailingParticles, nbsp)
-      .replace(numericSpaces, nbsp)
-      .replace(punctuationSpaces, nbsp);
+      .replace(numericSpaces, nbsp);
   }
 
   function typeset(element) {
