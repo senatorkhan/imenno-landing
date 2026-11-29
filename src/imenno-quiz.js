@@ -24,6 +24,7 @@
   const replace = find("quiz-replace");
   const status = find("quiz-status");
   const photo = find("quiz-photo");
+  const scenePhoto = find("quiz-scene-photo");
   const resultTitle = find("quiz-result-title");
   const emptyTitle = find("quiz-empty-title");
   const resultPrice = find("quiz-result-price");
@@ -35,6 +36,14 @@
   const check = find("quiz-check");
   const imageScript = find("quiz-image-data") || document.getElementById("quiz-image-data");
   const images = JSON.parse(imageScript?.textContent || "{}");
+  const [readingPhoto, coffeePhoto] = Array.from(
+    document.querySelectorAll("#situations .situation-image"),
+    image => image.getAttribute("src"),
+  );
+  const stepPhotos = {
+    close: [readingPhoto, images.sleeve, images.stand],
+    colleague: [coffeePhoto, images.voucher, images.chocolate],
+  };
   const money = new Intl.NumberFormat("ru-RU", {
     style: "currency",
     currency: "RUB",
@@ -132,6 +141,8 @@
 
   function renderQuestion({ moveFocus = false } = {}) {
     const { step } = getState();
+    const visual = stepPhotos[scenarioKey]?.[step];
+    if (scenePhoto && visual && scenePhoto.getAttribute("src") !== visual) scenePhoto.src = visual;
     for (const panel of panels) {
       const inactive = Number(panel.dataset.quizStep) !== step;
       panel.hidden = inactive;

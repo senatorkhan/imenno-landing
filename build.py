@@ -1,6 +1,8 @@
-"""Build the self-contained landing page using the files in this repository."""
+"""Build the landing page from the site template and assets."""
 
+from argparse import ArgumentParser
 from base64 import b64encode
+from mimetypes import guess_type
 from pathlib import Path
 
 
@@ -9,30 +11,42 @@ SOURCE = ROOT / "src"
 ASSETS = SOURCE / "assets"
 
 
-def encode_asset(name):
-    return b64encode((ASSETS / name).read_bytes()).decode("ascii")
+def asset_url(name, embed):
+    if not embed:
+        return f"src/assets/{name}"
+    path = ASSETS / name
+    content_type = guess_type(path.name)[0]
+    if not content_type:
+        raise ValueError(f"Unknown asset format: {name}")
+    encoded = b64encode(path.read_bytes()).decode("ascii")
+    return f"data:{content_type};base64,{encoded}"
 
 
-def build(destination):
-    html = (SOURCE / "imenno-hero.template.html").read_text(encoding="utf-8")
+def build(destination, *, embed_assets=False, source=SOURCE):
+    html = (source / "imenno-hero.template.html").read_text(encoding="utf-8")
     replacements = {
-        "__PRATA__": encode_asset("Prata-Regular.ttf"),
-        "__GOLOS__": encode_asset("GolosText.ttf"),
-        "__LOGO__": encode_asset("imenno-full-reverse-ivory.svg"),
-        "__GIFTED_IMAGE__": encode_asset("imenno-situation-gifted-editorial.jpg"),
-        "__UNKNOWN_IMAGE__": encode_asset("imenno-situation-colleague-editorial.jpg"),
-        "__MODELS__": (SOURCE / "imenno-gifts.js").read_text(encoding="utf-8"),
-        "__SCENE__": (SOURCE / "imenno-scene.js").read_text(encoding="utf-8"),
-        "__QUIZ_DATA__": (SOURCE / "imenno-quiz-data.js").read_text(encoding="utf-8"),
-        "__QUIZ_CONTROLLER__": (SOURCE / "imenno-quiz.js").read_text(encoding="utf-8"),
-        "__TYPOGRAPHY__": (SOURCE / "imenno-typography.js").read_text(encoding="utf-8"),
+        "__PRATA__": asset_url("Prata-Regular.ttf", embed_assets),
+        "__GOLOS__": asset_url("GolosText.ttf", embed_assets),
+        "__CAVEAT_CYRILLIC__": asset_url("Caveat-Cyrillic.woff2", embed_assets),
+        "__CAVEAT_LATIN__": asset_url("Caveat-Latin.woff2", embed_assets),
+        "__LOGO__": asset_url("imenno-full-reverse-ivory.svg", embed_assets),
+        "__GIFTED_IMAGE__": asset_url("imenno-situation-gifted-editorial.jpg", embed_assets),
+        "__UNKNOWN_IMAGE__": asset_url("imenno-situation-colleague-editorial.jpg", embed_assets),
+        "__MODELS__": (source / "imenno-gifts.js").read_text(encoding="utf-8"),
+        "__SCENE__": (source / "imenno-scene.js").read_text(encoding="utf-8"),
+        "__QUIZ_DATA__": (source / "imenno-quiz-data.js").read_text(encoding="utf-8"),
+        "__QUIZ_CONTROLLER__": (source / "imenno-quiz.js").read_text(encoding="utf-8"),
+        "__TYPOGRAPHY__": (source / "imenno-typography.js").read_text(encoding="utf-8"),
     }
     for product in ("sleeve", "light", "stand", "drip", "voucher", "chocolate"):
-        replacements[f"__DEMO_{product.upper()}__"] = encode_asset(f"imenno-demo-{product}.jpg")
+        replacements[f"__DEMO_{product.upper()}__"] = asset_url(f"imenno-demo-{product}.jpg", embed_assets)
     for placeholder, value in replacements.items():
         html = html.replace(placeholder, value)
     destination.write_bytes(html.encode("utf-8"))
 
 
 if __name__ == "__main__":
-    build(ROOT / "index.html")
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--standalone", type=Path, metavar="FILE", help="embed all assets in a portable HTML file")
+    options = parser.parse_args()
+    build(options.standalone or ROOT / "index.html", embed_assets=options.standalone is not None)

@@ -359,6 +359,9 @@
     const tagFallback = parseHex(options.tag, [243, 238, 230]);
     const ink = parseHex(options.ink, [45, 33, 28]);
     const tagFont = options.tagFont || 'Georgia, serif';
+    const tagFontWeight = options.tagFontWeight || 400;
+    const tagFontSize = 124;
+    const tagFontAt = size => `${tagFontWeight} ${size}px ${tagFont}`;
     const query = window.matchMedia('(prefers-reduced-motion: reduce)');
     const reduceMotion = () => query.matches || Boolean(options.reducedMotion);
     const paperTexture = makeTexture();
@@ -394,6 +397,8 @@
     let inView = false;
     let destroyed = false;
     let position = 0;
+    let peekPosition = 0;
+    let peekAnimating = false;
     let resolveMotion;
     let finishMotion;
     let sceneX = 0;
@@ -454,10 +459,17 @@
       brush.fillStyle = brush.createPattern(paperTexture, 'repeat');
       brush.fillRect(0, 0, 660, 270);
       brush.fillStyle = padColor(dot(tag, [.213, .715, .072]) > 152 ? ink : [250, 244, 235]);
-      brush.font = '106px ' + tagFont;
       brush.textAlign = 'center';
-      brush.textBaseline = 'middle';
-      brush.fillText(label, 368, 137, 495);
+      brush.textBaseline = 'alphabetic';
+      brush.font = tagFontAt(tagFontSize);
+      let metrics = brush.measureText(label);
+      const maxLabelWidth = 470;
+      if (metrics.width > maxLabelWidth) {
+        brush.font = tagFontAt(Math.floor(tagFontSize * maxLabelWidth / metrics.width));
+        metrics = brush.measureText(label);
+      }
+      const labelBaseline = 146 + (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2;
+      brush.fillText(label, 374, labelBaseline);
 
       brush.beginPath();
       brush.ellipse(91, 133, 16, 17, -.18, 0, Math.PI * 2);
@@ -486,7 +498,7 @@
       const screenLift = elevation * clamp(scale * .072, 5, 10);
       const distance = 13;
       const center = [w * (.504 + open * .017), h * (.54 + open * .074)];
-      const lidHeight = 2.03 * open;
+      const lidHeight = 2.03 * open + .29 * peekPosition;
       const lidDepth = -.27 * Math.max(0, (open - .58) / .42) ** 2;
       const lidOffset = [0, lidHeight, lidDepth];
       const lift = point => add(point, lidOffset);
@@ -713,7 +725,7 @@
       drawInterior();
       drawGift();
       painter(baseRibbon, 'ribbon');
-      if (open < .01) painter(seamRibbon, 'ribbon');
+      if (open < .01 && peekPosition < .04) painter(seamRibbon, 'ribbon');
       painter(moveMesh(lid, lidOffset), 'paper');
       painter(moveMesh([lining], lidOffset), 'paper');
       painter(moveMesh(lidRibbon, lidOffset), 'ribbon');
@@ -745,6 +757,7 @@
     function stopMotion(settled) {
       cancelAnimationFrame(raf);
       raf = 0;
+      peekAnimating = false;
       resolveMotion?.(settled);
       resolveMotion = undefined;
       finishMotion = undefined;
@@ -815,9 +828,11 @@
       sceneOpacity = 1;
       const goal = open ? 1 : 0;
       const from = position;
+      const peekAtStart = peekPosition;
       const strengthAtStart = idleStrength;
       const settle = () => {
         position = goal;
+        peekPosition = 0;
         idleStrength = 0;
         draw(position);
       };
@@ -831,9 +846,33 @@
       return animate(duration, t => {
         const ease = open ? t * t * (3 - 2 * t) : 1 - (1 - t) ** 2.5;
         position = from + direction * ease;
+        peekPosition = peekAtStart * (1 - ease);
         idleStrength = strengthAtStart * (1 - Math.min(1, t * 2.8)) ** 2;
         const sway = Math.sin(t * Math.PI * 2) * (1 - t) * .067 * direction;
         draw(position, sway);
+      }, settle);
+    }
+
+    function setPeek(peek, { immediate = false } = {}) {
+      if (destroyed || position !== 0 || (raf && !peekAnimating)) return Promise.resolve(false);
+      const goal = peek ? 1 : 0;
+      if (!raf && peekPosition === goal) return Promise.resolve(true);
+      pauseFloat();
+      stopMotion(false);
+      const from = peekPosition;
+      const settle = () => {
+        peekPosition = goal;
+        draw(0);
+      };
+      if (immediate || reduceMotion() || from === goal) {
+        settle();
+        syncFloat();
+        return Promise.resolve(true);
+      }
+      peekAnimating = true;
+      return animate(peek ? 245 : 285, t => {
+        peekPosition = from + (goal - from) * (1 - (1 - t) ** 2.6);
+        draw(0);
       }, settle);
     }
 
@@ -842,6 +881,7 @@
       pauseFloat();
       stopMotion(false);
       position = 0;
+      peekPosition = 0;
       idleStrength = 0;
       const sign = direction < 0 ? -1 : 1;
       let swapped = false;
@@ -899,14 +939,15 @@
     query.addEventListener('change', onMotionChange);
 
     resize();
-    if (document.fonts) document.fonts.ready.then(() => {
+    document.fonts?.load(tagFontAt(tagFontSize), label).then(() => {
       if (destroyed) return;
       tagGraphic = makeTagGraphic();
       draw(position);
-    });
+    }, () => {});
 
     return {
       setOpen,
+      setPeek,
       setGift,
       destroy() {
         destroyed = true;

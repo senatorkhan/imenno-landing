@@ -8,15 +8,30 @@
   <style>
     @font-face {
       font-family: Prata;
-      src: url(data:font/ttf;base64,__PRATA__) format("truetype");
+      src: url(__PRATA__) format("truetype");
       font-display: swap;
     }
 
     @font-face {
       font-family: Golos;
-      src: url(data:font/ttf;base64,__GOLOS__) format("truetype");
+      src: url(__GOLOS__) format("truetype");
       font-weight: 400 900;
       font-display: swap;
+    }
+
+    @font-face {
+      font-family: Caveat;
+      src: url(__CAVEAT_CYRILLIC__) format("woff2");
+      font-weight: 600;
+      font-display: swap;
+      unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+    }
+    @font-face {
+      font-family: Caveat;
+      src: url(__CAVEAT_LATIN__) format("woff2");
+      font-weight: 600;
+      font-display: swap;
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
     }
 
     :root {
@@ -101,15 +116,15 @@
 
     .section-title {
       margin: 0;
-      font: 400 var(--type-title)/1.12 var(--font-display);
-      letter-spacing: -.047em;
+      font: 400 var(--type-title)/1.06 var(--font-display);
+      letter-spacing: .004em;
       text-wrap: balance;
     }
 
     .section-subtitle {
       margin: 0;
-      font: 400 var(--type-subtitle)/1.26 var(--font-display);
-      letter-spacing: -.026em;
+      font: 400 var(--type-subtitle)/1.12 var(--font-display);
+      letter-spacing: .008em;
     }
 
     .page {
@@ -166,27 +181,6 @@
       height: auto;
     }
 
-    .status {
-      margin: 0;
-      color: var(--soft-ivory);
-      font-size: var(--type-caption);
-      line-height: 1.3;
-      letter-spacing: .065em;
-      text-transform: uppercase;
-      text-align: right;
-    }
-
-    .status::before {
-      content: "";
-      display: inline-block;
-      width: 6px;
-      height: 6px;
-      margin-right: 8px;
-      border-radius: 50%;
-      background: var(--inverse-stroke);
-      vertical-align: .13em;
-    }
-
     .hero {
       position: relative;
       grid-template-rows: 1fr auto auto 1fr;
@@ -194,7 +188,7 @@
       isolation: isolate;
     }
 
-    .situations .section-title { margin-bottom: var(--heading-space); text-wrap: wrap; }
+    .situations .section-title { margin-bottom: clamp(18px, 2vw, 26px); text-wrap: wrap; }
 
     .situations h2 span {
       display: block;
@@ -203,6 +197,10 @@
     }
 
     .situation-pair { align-items: start; row-gap: var(--heading-space); }
+
+    @media (min-width: 761px) {
+      .situation-pair { column-gap: clamp(48px, 5vw, 72px); }
+    }
 
     .situation-image {
       display: block;
@@ -213,7 +211,7 @@
       background: var(--sand);
     }
 
-    .situation h3 { margin-bottom: 16px; }
+    .situation h3 { margin-bottom: 8px; }
 
     .situation p {
       max-width: 45ch;
@@ -224,15 +222,6 @@
 
     .selection-demo { background: var(--sand); }
 
-    .selection-kicker {
-      margin: 0 0 12px;
-      color: var(--burgundy);
-      font-size: var(--type-caption);
-      font-weight: 600;
-      letter-spacing: .065em;
-      text-transform: uppercase;
-    }
-
     .selection-demo h2 { margin-bottom: 16px; text-wrap: wrap; }
 
     .selection-intro {
@@ -242,14 +231,10 @@
     }
 
     .demo-tabs {
-      display: inline-grid;
-      max-width: 100%;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 4px;
-      padding: 4px;
-      border: var(--stroke) solid var(--control-stroke);
-      border-radius: var(--radius);
-      background: var(--paper);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px;
     }
 
     .demo-tab {
@@ -257,41 +242,51 @@
       padding: 8px 16px;
       border: 0;
       border-radius: var(--radius);
-      background: transparent;
+      background: var(--paper);
       color: var(--chocolate);
       font-size: var(--type-ui);
       font-weight: 600;
     }
 
     .demo-tab[aria-pressed="true"] { background: var(--burgundy); color: var(--ivory); }
-    .demo-tab[aria-pressed="false"]:hover { background: var(--sand); }
+    .demo-tab[aria-pressed="false"]:hover { background: var(--selected); }
     .demo-tab:focus-visible { outline-offset: 2px; outline-color: var(--burgundy); }
 
-    .demo-panel {
-      border: var(--stroke) solid var(--rule);
+    .demo-panel [hidden] { display: none; }
+    .quiz-stage {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      grid-template-areas: "questions scene";
+      gap: clamp(24px, 5vw, 72px);
+      overflow-anchor: none;
+    }
+    .quiz-questions { grid-area: questions; min-width: 0; }
+    .quiz-scene {
+      position: relative;
+      grid-area: scene;
+      min-height: 330px;
+      margin: 0;
+      overflow: hidden;
       border-radius: var(--radius);
       background: var(--paper);
     }
-
-    .demo-panel [hidden] { display: none; }
-    .quiz-stage { position: relative; overflow-anchor: none; }
+    .quiz-scene img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
     .quiz-step-stack { display: grid; align-items: start; }
     .quiz-step-stack > [data-quiz-step] { grid-area: 1 / 1; min-width: 0; }
     .demo-panel .quiz-step-stack > [data-quiz-step][hidden] { display: block; visibility: hidden; }
-    .quiz-recipient, .quiz-questions, .quiz-result-header, .quiz-empty {
+    .quiz-result-header, .quiz-empty {
       padding: var(--panel-space);
     }
 
-    .quiz-recipient {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px 24px;
-      padding-block: 16px;
-      border-bottom: var(--stroke) solid var(--rule);
-    }
-
-    .quiz-recipient-label, .quiz-result-label {
+    .quiz-result-label {
       margin: 0;
       color: var(--burgundy);
       font-size: var(--type-ui);
@@ -308,22 +303,27 @@
     }
 
     .quiz-progress li {
-      border-top: var(--stroke) solid var(--rule);
-      padding-top: 8px;
       color: var(--muted);
       font-size: var(--type-caption);
       line-height: 1.4;
     }
 
-    .quiz-progress li[aria-current="step"], .quiz-progress li[data-state="complete"] {
-      border-color: var(--burgundy);
+    .quiz-progress li::before {
+      content: "";
+      display: block;
+      width: 22px;
+      height: 3px;
+      margin-bottom: 8px;
+      border-radius: 2px;
+      background: var(--rule);
     }
+    .quiz-progress li:is([data-state="complete"], [aria-current="step"])::before { background: var(--burgundy); }
     .quiz-progress li[aria-current="step"] { color: var(--burgundy); font-weight: 600; }
 
     .quiz-questions h3 {
       margin: 0 0 12px;
-      font: 600 var(--type-subtitle)/1.26 var(--font-body);
-      letter-spacing: -.025em;
+      font: 600 var(--type-subtitle)/1.15 var(--font-body);
+      letter-spacing: .004em;
     }
 
     .quiz-hint { margin: 0 0 16px; color: var(--muted); }
@@ -345,15 +345,14 @@
       gap: 12px;
       min-height: var(--control-height);
       padding: 8px 12px;
-      border: var(--stroke) solid var(--control-stroke);
+      border: 0;
       border-radius: var(--radius);
       background: var(--field);
       font-size: var(--type-ui);
       cursor: pointer;
     }
 
-    .quiz-option:hover { border-color: var(--burgundy); }
-    .quiz-option:has(input:checked) { border-color: var(--burgundy); background: var(--selected); }
+    .quiz-option:hover, .quiz-option:has(input:checked) { background: var(--selected); }
     .quiz-option input { flex: none; width: 17px; height: 17px; margin: 0; accent-color: var(--burgundy); }
     .quiz-option input:focus-visible { outline-offset: 3px; }
     .quiz-baseline { min-height: 1.5em; margin: 0 0 8px; color: var(--burgundy); font-size: var(--type-ui); font-weight: 600; line-height: 1.5; }
@@ -399,7 +398,6 @@
       gap: 8px;
       flex-shrink: 0;
       padding-block: 8px;
-      border-bottom: var(--stroke) solid var(--rule);
     }
 
     .quiz-result-header .quiz-result-label { margin: 0; line-height: 1.4; }
@@ -433,7 +431,6 @@
       gap: 8px 16px;
       flex-shrink: 0;
       padding: 8px var(--panel-space);
-      border-top: var(--stroke) solid var(--rule);
     }
 
     .quiz-match { display: grid; grid-template-columns: minmax(0, 56fr) minmax(0, 44fr); align-items: start; }
@@ -457,7 +454,6 @@
       grid-template-columns: minmax(83px, .25fr) minmax(0, 1fr);
       gap: 4px 12px;
       padding-top: 8px;
-      border-top: var(--stroke) solid var(--rule);
     }
     .quiz-factors dt, .quiz-check strong { color: var(--burgundy); font-size: var(--type-caption); font-weight: 600; }
     .quiz-factors dd, .quiz-result .quiz-check { margin: 0; font-size: var(--type-ui); line-height: 1.5; }
@@ -501,7 +497,7 @@
       content: "";
     }
 
-    .process-steps h3 { margin-bottom: 8px; }
+    .process-steps h3 { margin-bottom: 14px; }
 
     .process-steps p {
       max-width: 42ch;
@@ -510,32 +506,9 @@
       text-wrap: pretty;
     }
 
-    .process-example { margin: 0; }
-    .process-photo { position: relative; }
-    .process-photo img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; background: var(--sand); }
-
-    .process-tag {
-      position: absolute;
-      top: 7%;
-      left: 5%;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 16px 8px 12px;
-      background: var(--ivory);
-      color: var(--burgundy);
-      font: 400 var(--type-ui)/1.3 var(--font-display);
-      box-shadow: 0 4px 12px #2D211C38;
-      transform: rotate(-7deg);
-    }
-
-    .process-tag::before {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--inverse-stroke);
-      content: "";
-    }
+    .process-example { width: min(100%, 448px); margin: 0 auto; }
+    .process-photo { padding: clamp(16px, 3vw, 32px); background: var(--ivory); }
+    .process-photo img { display: block; width: 100%; height: auto; aspect-ratio: 1; background: var(--sand); }
 
     .process-example figcaption {
       padding-top: 12px;
@@ -593,25 +566,15 @@
     .copy, .actions { grid-column: 1 / span var(--half-grid); z-index: 1; }
     .copy { grid-row: 2; align-self: end; padding-top: 24px; }
 
-    .descriptor {
-      margin: 0 0 24px;
-      color: var(--soft-ivory);
-      font-size: var(--type-caption);
-      font-weight: 600;
-      letter-spacing: .065em;
-      line-height: 1.4;
-      text-transform: uppercase;
-    }
-
     .hero h1 {
       margin: 0;
       color: var(--ivory);
-      font: 400 var(--type-hero)/1.06 var(--font-display);
-      letter-spacing: -.065em;
+      font: 400 var(--type-hero)/1.01 var(--font-display);
+      letter-spacing: .008em;
     }
 
     .hero h1 span { display: block; }
-    .hero h1 span + span { margin-top: 8px; }
+    .hero h1 span + span { margin-top: 6px; }
 
     .lead {
       max-width: 41ch;
@@ -653,14 +616,14 @@
       width: 32px;
       height: 32px;
       place-items: center;
-      border: var(--stroke) solid var(--inverse-stroke);
       border-radius: 50%;
+      background: #F3EEE617;
       font-size: var(--type-ui);
       line-height: 1;
-      transition: border-color 160ms ease, transform 160ms ease;
+      transition: background-color 160ms ease, transform 160ms ease;
     }
 
-    .hero-next:hover .hero-next-icon, .hero-next:focus-visible .hero-next-icon { border-color: var(--ivory); }
+    .hero-next:hover .hero-next-icon, .hero-next:focus-visible .hero-next-icon { background: #F3EEE629; }
 
     @media (prefers-reduced-motion: no-preference) {
       .hero-next:hover .hero-next-icon, .hero-next:focus-visible .hero-next-icon { transform: translateY(2px); }
@@ -672,7 +635,7 @@
       align-items: center;
       justify-content: center;
       padding: 8px 16px;
-      border: var(--stroke) solid var(--burgundy);
+      border: 0;
       border-radius: var(--radius);
       background: var(--burgundy);
       color: var(--ivory);
@@ -683,14 +646,13 @@
       text-decoration: none;
     }
 
-    .button:hover { background: var(--burgundy-hover); border-color: var(--burgundy-hover); }
+    .button:hover { background: var(--burgundy-hover); }
     .button:focus-visible { outline-color: var(--burgundy); }
-    .hero .button { border-color: var(--inverse-stroke); }
     .hero .button:focus-visible { outline-color: var(--ivory); }
 
-    .button--outline { color: var(--burgundy); background: transparent; }
-    .button--outline:hover { color: var(--burgundy); background: var(--selected); }
-    .button:disabled { border-color: var(--control-stroke); color: var(--muted); background: var(--sand); cursor: default; }
+    .button--outline { color: var(--burgundy); background: var(--selected); }
+    .button--outline:hover { color: var(--burgundy); background: var(--sand); }
+    .button:disabled { color: var(--muted); background: var(--sand); cursor: default; }
 
     .text-action {
       display: inline-flex;
@@ -797,55 +759,26 @@
       width: 32px;
       height: 32px;
       place-items: center;
-      border: var(--stroke) solid var(--inverse-stroke);
       border-radius: 50%;
+      background: #F3EEE617;
       font-size: var(--type-ui);
       line-height: 1;
-      transition: border-color .2s ease, background .2s ease;
+      transition: background-color .2s ease;
     }
 
     .gift-trigger:hover .gift-cue-icon {
-      border-color: var(--ivory);
-      background: #F3EEE612;
+      background: #F3EEE629;
     }
 
-    .gift-note {
+    .gift-why-trigger {
       position: absolute;
       z-index: 3;
-      top: 57%;
-      left: 6%;
-      width: min(286px, 53%);
-      padding: 16px 20px 16px;
-      border-radius: var(--radius);
-      background: var(--ivory);
-      box-shadow: 0 10px 28px #1D120C66;
-      color: var(--chocolate);
-      pointer-events: none;
-      visibility: hidden;
-      opacity: 0;
-      transform: translate(42%, 23px) rotate(4deg) scale(.84);
-      transform-origin: 84% 100%;
-      transition: transform .28s cubic-bezier(.26,.78,.27,1), opacity .18s ease, visibility 0s linear .28s;
-    }
-
-    .art[data-open="true"] .gift-note {
-      visibility: visible;
-      opacity: 1;
-      pointer-events: auto;
-      transform: rotate(-2deg);
-      transition-delay: .37s, .37s, .37s;
-    }
-
-    .gift-note-label {
-      margin: 0 0 8px;
-      color: var(--burgundy);
+      inset-inline-end: 2%;
+      inset-block-end: calc(var(--hero-cue-bottom) + var(--touch-height) + 4px);
       font-size: var(--type-caption);
-      font-weight: 600;
-      letter-spacing: .065em;
-      text-transform: uppercase;
     }
 
-    .gift-note-context { margin: 8px 0 0; font-size: var(--type-ui); line-height: 1.5; }
+    .gift-why-trigger[hidden] { display: none; }
 
     .sr-only {
       position: absolute;
@@ -877,15 +810,6 @@
       width: min(496px, calc(100vw - 36px));
     }
 
-    .why-dialog .why-recipient {
-      margin-bottom: 8px;
-      color: var(--burgundy);
-      font-size: var(--type-caption);
-      font-weight: 600;
-      letter-spacing: .065em;
-      text-transform: uppercase;
-    }
-
     .why-dialog h2 { margin: 0 32px 8px 0; }
     .why-dialog .why-gift { margin-bottom: 24px; font-weight: 600; }
     .why-details { display: grid; gap: 16px; margin: 0 0 24px; }
@@ -899,23 +823,29 @@
       right: 8px;
     }
 
-    .launch-section:focus { outline: none; }
+    .faq-inner { align-items: start; row-gap: 24px; }
 
-    .launch-inner { align-items: first baseline; row-gap: var(--heading-space); }
-
-    .launch-section h2 {
-      margin-bottom: var(--heading-space);
-      text-wrap: wrap;
+    .launch-section {
+      background: var(--sand);
+      text-align: center;
     }
 
-    .launch-section h2 span { display: block; color: var(--burgundy); }
+    .launch-content { max-width: 680px; }
+    .launch-content p { margin: 20px auto 24px; max-width: 42ch; color: var(--muted); }
 
-    .launch-form {
-      padding: var(--panel-space);
-      border: var(--stroke) solid var(--rule);
-      border-radius: var(--radius);
-      background: var(--paper);
+    .launch-dialog { width: min(560px, calc(100vw - 32px)); }
+    .launch-dialog h2 { margin: 0 40px 20px 0; }
+
+    .launch-idea {
+      display: grid;
+      grid-template-columns: clamp(76px, 22vw, 112px) minmax(0, 1fr);
+      align-items: center;
+      gap: 16px;
+      margin: 0 0 24px;
     }
+
+    .launch-idea img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+    .launch-idea p { margin: 4px 0 0; font-size: var(--type-caption); color: var(--muted); }
 
     .launch-form label { display: block; margin-bottom: 8px; font-size: var(--type-ui); font-weight: 600; }
     .launch-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(192px, auto); gap: 8px; }
@@ -937,8 +867,6 @@
     .launch-note { color: var(--muted); }
     .launch-status { color: var(--burgundy); font-weight: 600; }
     .launch-status:empty { margin-top: 0; }
-
-    .launch-faq h3 { margin-bottom: 16px; }
 
     .launch-faq details { border-top: var(--stroke) solid var(--rule); }
     .launch-faq details:last-child { border-bottom: var(--stroke) solid var(--rule); }
@@ -999,7 +927,7 @@
 
     .footer-inner img { display: block; width: 128px; }
 
-    @media (max-width: 940px) {
+    @media (max-width: 540px) {
       .launch-fields { grid-template-columns: minmax(0, 1fr); }
     }
 
@@ -1049,7 +977,6 @@
         padding-bottom: 32px;
       }
       .copy { grid-row: 1; padding-top: 24px; }
-      .descriptor { margin-bottom: 16px; }
       .lead { margin-top: 16px; }
       .art {
         --hero-cue-bottom: -32px;
@@ -1059,22 +986,13 @@
         min-height: var(--gift-stage);
         transition: min-height .34s cubic-bezier(.25,.75,.3,1);
       }
-      .art[data-open="true"] { min-height: calc(var(--gift-stage) + 68px); }
+      .art[data-open="true"] { min-height: calc(var(--gift-stage) + 48px); }
+      .gift-why-trigger { inset-inline-end: 0; }
       .visual { inset: -10px calc(-1 * var(--edge)) auto; height: calc(var(--gift-stage) - 7px); }
       .gift-trigger { inset: 4% -2% var(--hero-cue-bottom); }
       .gift-cue { right: 0; padding-right: 2px; }
-      .gift-note {
-        top: calc(var(--gift-stage) / 2 + 10px);
-        left: 50%;
-        translate: -50% 0;
-        width: min(258px, 92%);
-        padding: 12px 16px;
-        transform: translateY(14px) scale(.86);
-        transform-origin: 50% 100%;
-      }
       .actions { margin-top: 40px; padding-bottom: 0; }
       .hero-next { inset-inline-start: 0; }
-      .launch-inner { align-items: start; }
     }
 
     @media (max-width: 660px) {
@@ -1082,10 +1000,18 @@
       .quiz-media { aspect-ratio: 4 / 3; }
     }
 
+    @media (max-width: 760px) {
+      .quiz-stage {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "scene" "questions";
+        gap: 24px;
+      }
+      .quiz-scene { min-height: clamp(136px, 36vw, 220px); }
+      .demo-tabs { margin-bottom: 20px; }
+    }
+
     @media (max-width: 580px) {
-      .demo-tabs { width: 100%; }
-      .demo-tab { padding-inline: 8px; }
-      .quiz-recipient { display: grid; grid-template-columns: minmax(0, 1fr); }
+      .demo-tab { min-height: 44px; padding-inline: 12px; font-size: var(--type-caption); }
       .quiz-options, .quiz-fields { grid-template-columns: minmax(0, 1fr); }
       .quiz-progress { gap: 8px; }
       .quiz-factors > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
@@ -1093,21 +1019,18 @@
     }
 
     @media (max-width: 419px) {
-      .status { max-width: 14ch; }
-      .status::before { display: none; }
       .hero-next-label { display: none; }
     }
 
     @media (max-width: 355px) {
       .actions { margin-top: 48px; }
       .art { --hero-cue-bottom: -44px; }
-      .art[data-open="true"] { min-height: calc(var(--gift-stage) + 80px); }
-      .gift-note { width: min(246px, 92%); }
+      .gift-cue { gap: 6px; font-size: .75rem; }
+      .gift-cue-icon { width: 28px; height: 28px; }
     }
 
     @media (max-width: 419px) and (max-height: 760px) {
       .copy { padding-top: 16px; }
-      .descriptor { margin-bottom: 12px; }
       .lead { margin-top: 12px; }
       .art { --gift-stage: clamp(208px, 64vw, 260px); --hero-cue-bottom: -24px; }
       .actions { margin-top: 28px; }
@@ -1128,14 +1051,12 @@
       <div class="studio-light is-visible" aria-hidden="true"></div>
       <div class="studio-light" aria-hidden="true"></div>
       <header class="header site-shell" id="top">
-        <img class="wordmark" src="data:image/svg+xml;base64,__LOGO__" alt="Именно">
-        <p class="status">Сервис в разработке</p>
+        <img class="wordmark" src="__LOGO__" alt="Именно">
       </header>
       <section class="hero site-shell site-grid" aria-labelledby="hero-title">
         <div class="copy">
-          <p class="descriptor">Персональный подбор подарков</p>
           <h1 id="hero-title"><span>Не больше подарков.</span><span>Более подходящие.</span></h1>
-          <p class="lead">Несколько идей под интересы, повод и бюджет. Объясним, почему каждая может подойти.</p>
+          <p class="lead">Подбор подарков по интересам, поводу и бюджету. Подскажем, чем хороша каждая идея.</p>
         </div>
         <figure class="art" data-open="false" aria-label="Подарочная коробка с биркой «Для Маши»">
           <div class="visual" aria-hidden="true">
@@ -1143,7 +1064,7 @@
             <canvas id="gift-scene"></canvas>
             <div class="confetti-layer confetti-layer--front" id="confetti-front"></div>
           </div>
-          <button class="gift-trigger" type="button" id="gift-trigger" aria-expanded="false" aria-controls="gift-note">
+          <button class="gift-trigger" type="button" id="gift-trigger" aria-expanded="false" aria-controls="gift-why-trigger">
             <span class="gift-cue">
               <span class="gift-cue-icon" aria-hidden="true">+</span>
               <span class="gift-cue-text">Открыть подарок</span>
@@ -1153,17 +1074,11 @@
             <span>Дальше<span class="hero-next-label"> о подборе</span></span>
             <span class="hero-next-icon" aria-hidden="true">↓</span>
           </a>
-          <article class="gift-note" id="gift-note" aria-hidden="true" aria-labelledby="gift-note-title" inert>
-            <p class="gift-note-label">Для Маши</p>
-            <h2 class="section-subtitle" id="gift-note-title">Чехол для книги</h2>
-            <p class="gift-note-context">Читает в дороге. Книги уже дарили.</p>
-            <button class="text-action" type="button" id="gift-note-why" aria-haspopup="dialog" aria-controls="gift-why">Почему этот подарок?</button>
-          </article>
+          <button class="text-action text-action--inverse gift-why-trigger" type="button" id="gift-why-trigger" aria-haspopup="dialog" aria-controls="gift-why" hidden>Почему этот подарок?</button>
           <p class="sr-only" id="gift-announcement" role="status"></p>
         </figure>
         <div class="actions">
-          <a class="button" href="#launch" id="launch-button">Сообщить о запуске</a>
-          <button class="text-action text-action--inverse" type="button" id="example-button" aria-controls="gift-note" aria-expanded="false">Посмотреть пример</button>
+          <a class="button" href="#demo">Найти идею</a>
         </div>
       </section>
     </div>
@@ -1173,12 +1088,12 @@
         <div class="situation-pair site-grid">
           <article class="situation situation-arrival">
             <h3 class="section-subtitle">Уже многое дарили</h3>
-            <img class="situation-image" src="data:image/jpeg;base64,__GIFTED_IMAGE__" width="1200" height="800" loading="lazy" decoding="async" alt="Стопка книг, чай и плед на деревянном столе">
+            <img class="situation-image" src="__GIFTED_IMAGE__" width="1200" height="800" loading="lazy" decoding="async" alt="Стопка книг, чай и плед на деревянном столе">
             <p>«Маме уже дарила книги, чай и плед. Хочется придумать что-то новое».</p>
           </article>
           <article class="situation situation-arrival">
             <h3 class="section-subtitle">Плохо знаете вкусы</h3>
-            <img class="situation-image" src="data:image/jpeg;base64,__UNKNOWN_IMAGE__" width="1200" height="800" loading="lazy" decoding="async" alt="Чашка кофе рядом с блокнотом и ручкой">
+            <img class="situation-image" src="__UNKNOWN_IMAGE__" width="1200" height="800" loading="lazy" decoding="async" alt="Чашка кофе рядом с блокнотом и ручкой">
             <p>«У коллеги день рождения. Хочется выбрать что-то уместное, а я знаю только, что она любит кофе».</p>
           </article>
         </div>
@@ -1186,21 +1101,19 @@
     </section>
     <section class="section-band selection-demo" id="demo" aria-labelledby="demo-title">
       <div class="site-shell">
-        <p class="selection-kicker">Демо подбора</p>
-        <h2 class="section-title" id="demo-title">Попробуйте подобрать подарок</h2>
-        <p class="selection-intro">Пройдите три шага. Покажем подарок и объясним, как ответы повлияли на выбор.</p>
+        <h2 class="section-title" id="demo-title">Найдите подарок со смыслом</h2>
+        <p class="selection-intro">Ответьте на три вопроса и узнайте, какой подарок подойдёт.</p>
 
         <div class="demo-panel">
-          <div class="quiz-recipient">
-            <p class="quiz-recipient-label" id="quiz-recipient-label">Кому выбираем подарок?</p>
-            <div class="demo-tabs" role="group" aria-labelledby="quiz-recipient-label">
-              <button class="demo-tab" type="button" data-quiz-scenario="close" aria-pressed="true">Близкому человеку</button>
-              <button class="demo-tab" type="button" data-quiz-scenario="colleague" aria-pressed="false">Коллеге</button>
-            </div>
-          </div>
-
           <div class="quiz-stage">
+            <figure class="quiz-scene" aria-hidden="true">
+              <img id="quiz-scene-photo" alt="" loading="lazy" decoding="async">
+            </figure>
             <div class="quiz-questions" id="quiz-questions">
+              <div class="demo-tabs" role="group" aria-label="Кому выбираем подарок?">
+                <button class="demo-tab" type="button" data-quiz-scenario="close" aria-pressed="true">Близкому человеку</button>
+                <button class="demo-tab" type="button" data-quiz-scenario="colleague" aria-pressed="false">Коллеге</button>
+              </div>
               <ol class="quiz-progress" id="quiz-progress" aria-label="Этапы подбора">
                 <li data-progress-step="0" aria-current="step">Привычка</li>
                 <li data-progress-step="1">Повод и бюджет</li>
@@ -1209,7 +1122,7 @@
 
               <div class="quiz-step-stack">
                 <div data-quiz-step="0">
-                  <h3 tabindex="-1" data-quiz-heading id="quiz-clue-title">Что знаете о получателе?</h3>
+                  <h3 tabindex="-1" data-quiz-heading id="quiz-clue-title">Что вы знаете о человеке?</h3>
                   <p class="quiz-hint">Выберите одну деталь, которую точно знаете.</p>
                   <fieldset aria-labelledby="quiz-clue-title">
                     <div class="quiz-options" id="quiz-clues"></div>
@@ -1304,48 +1217,35 @@
           <ol class="process-steps" role="list">
             <li>
               <h3 class="section-subtitle">Расскажите о человеке</h3>
-              <p>Маша читает по вечерам, книги ей уже дарили. Бюджет — до 3&nbsp;000&nbsp;₽.</p>
+              <p>У коллеги день рождения. Она любит кофе, а кружку ей уже дарили. Бюджет — до 3&nbsp;000&nbsp;₽.</p>
             </li>
             <li>
               <h3 class="section-subtitle">Получите несколько идей</h3>
-              <p>«Именно» предложит 3–5 вариантов и объяснит каждый. Например, лампа-прищепка осветит страницы, когда в комнате темно.</p>
+              <p>У каждой идеи будет причина. Например, набор шоколада разных сортов превратит привычный кофе в маленькую дегустацию.</p>
             </li>
             <li>
               <h3 class="section-subtitle">Выберите подарок</h3>
-              <p>Сравните идеи, проверьте, подойдёт ли зажим к её книгам, и перейдите в магазин.</p>
+              <p>Сравните идеи, проверьте состав набора и перейдите в магазин.</p>
             </li>
           </ol>
         </div>
         <figure class="process-example">
           <div class="process-photo">
-            <img src="data:image/jpeg;base64,__DEMO_LIGHT__" width="506" height="506" loading="lazy" decoding="async" alt="Бордовая лампа на гибкой ножке с зажимом">
-            <span class="process-tag">Для Маши</span>
+            <img src="__DEMO_CHOCOLATE__" width="506" height="506" loading="lazy" decoding="async" alt="Две плитки шоколада в бумажной упаковке">
           </div>
-          <figcaption>Лампа-прищепка для чтения</figcaption>
+          <figcaption>Шоколад для дегустации с кофе</figcaption>
         </figure>
       </div>
     </section>
 
-    <section class="section-band launch-section" id="launch" aria-labelledby="launch-title" tabindex="-1">
-      <div class="launch-inner site-shell site-grid">
-        <div>
-          <h2 class="section-title" id="launch-title">Узнайте о запуске <span>«Именно»</span></h2>
-          <form class="launch-form" id="launch-form" method="post">
-            <label for="launch-email">Электронная почта</label>
-            <div class="launch-fields">
-              <input id="launch-email" name="email" type="email" placeholder="name@example.com" aria-describedby="launch-note" autocomplete="email" maxlength="254" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" required>
-              <button class="button" type="submit" disabled>Сохранить в демо</button>
-            </div>
-            <p class="launch-note" id="launch-note">В демо пробная заявка сохраняется только в этом браузере.</p>
-            <p class="launch-status" id="launch-status" role="status"></p>
-          </form>
-        </div>
+    <section class="section-band faq-section" id="faq" aria-labelledby="faq-title">
+      <div class="faq-inner site-shell site-grid">
+        <h2 class="section-title" id="faq-title">Частые вопросы</h2>
         <div class="launch-faq">
-          <h3 class="section-subtitle">Частые вопросы</h3>
           <details class="disclosure">
-            <summary class="disclosure-summary">Уже можно подобрать подарок?<span class="disclosure-icon" aria-hidden="true"></span></summary>
+            <summary class="disclosure-summary">Как попробовать подбор?<span class="disclosure-icon" aria-hidden="true"></span></summary>
             <div class="disclosure-content">
-              <p>Сейчас можно <a href="#demo">попробовать демо</a> с двумя сценариями. Персональный подбор ещё в разработке.</p>
+              <p>Начните с <a href="#demo">трёх вопросов</a> о близком человеке или коллеге. Покажем одну идею и объясним, почему она подходит.</p>
             </div>
           </details>
           <details class="disclosure">
@@ -1369,18 +1269,24 @@
         </div>
       </div>
     </section>
+    <section class="section-band launch-section" id="launch" aria-labelledby="launch-title">
+      <div class="site-shell launch-content">
+        <h2 class="section-title" id="launch-title">Найдём тот самый подарок?</h2>
+        <p>Для того, кого вам хочется порадовать.</p>
+        <button class="button" id="launch-button" type="button" aria-haspopup="dialog" aria-controls="launch-dialog">Подобрать подарок</button>
+      </div>
+    </section>
   </main>
 
   <footer class="landing-footer">
     <div class="footer-inner site-shell">
-      <img src="data:image/svg+xml;base64,__LOGO__" alt="Именно">
+      <img src="__LOGO__" alt="Именно">
       <a class="text-action text-action--inverse" href="#top">Наверх ↑</a>
     </div>
   </footer>
 
   <dialog class="why-dialog" id="gift-why" aria-labelledby="why-title">
     <form method="dialog"><button class="icon-button close" aria-label="Закрыть">×</button></form>
-    <p class="why-recipient" id="why-recipient"></p>
     <h2 class="section-subtitle" id="why-title" tabindex="-1" autofocus>Почему этот подарок?</h2>
     <p class="why-gift" id="why-gift"></p>
     <dl class="why-details">
@@ -1393,17 +1299,39 @@
         <dd id="why-reason"></dd>
       </div>
     </dl>
-    <a class="button" href="#launch" id="why-launch-button">Сообщить о запуске</a>
+    <a class="button" href="#demo" id="why-launch-button">Попробовать подбор</a>
+  </dialog>
+
+  <dialog class="launch-dialog" id="launch-dialog" aria-labelledby="launch-dialog-title">
+    <form method="dialog"><button class="icon-button close" aria-label="Закрыть">×</button></form>
+    <h2 class="section-subtitle" id="launch-dialog-title" tabindex="-1" autofocus>Ой, подбор пока на паузе</h2>
+    <p>А пока держите одну идею для подарка.</p>
+    <div class="launch-idea">
+      <img src="__DEMO_DRIP__" width="506" height="506" alt="Кофейные дрип-пакеты">
+      <div>
+        <strong>Набор дрип-кофе</strong>
+        <p>Для того, кто любит пробовать новые сорта.</p>
+      </div>
+    </div>
+    <form class="launch-form" id="launch-form" method="post">
+      <label for="launch-email">Электронная почта</label>
+      <div class="launch-fields">
+        <input id="launch-email" name="email" type="email" placeholder="name@example.com" aria-describedby="launch-note" autocomplete="email" maxlength="254" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" required>
+        <button class="button" type="submit" disabled>Сохранить адрес</button>
+      </div>
+      <p class="launch-note" id="launch-note">В демо адрес сохраняется только в этом браузере.</p>
+      <p class="launch-status" id="launch-status" role="status"></p>
+    </form>
   </dialog>
 
   <script type="application/json" id="quiz-image-data">
     {
-      "sleeve":"data:image/jpeg;base64,__DEMO_SLEEVE__",
-      "light":"data:image/jpeg;base64,__DEMO_LIGHT__",
-      "stand":"data:image/jpeg;base64,__DEMO_STAND__",
-      "drip":"data:image/jpeg;base64,__DEMO_DRIP__",
-      "voucher":"data:image/jpeg;base64,__DEMO_VOUCHER__",
-      "chocolate":"data:image/jpeg;base64,__DEMO_CHOCOLATE__"
+      "sleeve":"__DEMO_SLEEVE__",
+      "light":"__DEMO_LIGHT__",
+      "stand":"__DEMO_STAND__",
+      "drip":"__DEMO_DRIP__",
+      "voucher":"__DEMO_VOUCHER__",
+      "chocolate":"__DEMO_CHOCOLATE__"
     }
   </script>
   <script>
@@ -1426,24 +1354,20 @@ __SCENE__
     const quizResult = document.querySelector("#quiz-result");
     const quizConfetti = document.querySelector("#quiz-result-confetti");
     const giftTrigger = document.querySelector("#gift-trigger");
-    const giftNote = document.querySelector("#gift-note");
     const giftCueText = document.querySelector(".gift-cue-text");
     const giftCueIcon = document.querySelector(".gift-cue-icon");
     const giftAnnouncement = document.querySelector("#gift-announcement");
-    const giftName = giftNote.querySelector(".gift-note-label");
-    const giftTitle = giftNote.querySelector("h2");
-    const giftContext = giftNote.querySelector(".gift-note-context");
-    const whyTrigger = document.querySelector("#gift-note-why");
+    const whyTrigger = document.querySelector("#gift-why-trigger");
     const whyDialog = document.querySelector("#gift-why");
-    const whyRecipient = document.querySelector("#why-recipient");
     const whyGift = document.querySelector("#why-gift");
     const whyContext = document.querySelector("#why-context");
     const whyReason = document.querySelector("#why-reason");
     const whyLaunchButton = document.querySelector("#why-launch-button");
-    const exampleButton = document.querySelector("#example-button");
     const studioLights = [...document.querySelectorAll(".studio-light")];
     let activeStudio = 0;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const hoverPointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const touchLayout = window.matchMedia("(max-width: 760px), (hover: none)");
     const palette = getComputedStyle(document.documentElement);
     const ivory = palette.getPropertyValue("--ivory").trim();
     const burgundy = palette.getPropertyValue("--burgundy").trim();
@@ -1456,7 +1380,6 @@ __SCENE__
         name: "Для Маши", model: "book-case", paper: ivory, ribbon: burgundy, tag: ivory,
         studio: { key: "#795640", rim: "#563637" },
         title: "Чехол для книги",
-        cue: "Читает в дороге. Книги уже дарили.",
         context: "Маша читает бумажные книги в дороге. Книги ей уже дарили.",
         reason: "Чехол защитит обложку в сумке и пригодится для книг, которые у Маши уже есть.",
       },
@@ -1464,7 +1387,6 @@ __SCENE__
         name: "Для Пети", model: "coffee", paper: sand, ribbon: chocolate, tag: ivory,
         studio: { key: "#73584A", rim: "#503733" },
         title: "Френч-пресс",
-        cue: "Пробует разные кофейные зёрна.",
         context: "Петя любит пробовать кофе из разных зёрен.",
         reason: "Во френч-прессе можно заваривать новые сорта дома без кофемашины.",
       },
@@ -1472,7 +1394,6 @@ __SCENE__
         name: "Для Аллы", model: "sketchbook", paper: rose, ribbon: ivory, tag: ivory,
         studio: { key: "#79545A", rim: "#57333D" },
         title: "Скетчбук с карандашом",
-        cue: "Рисует в поездках.",
         context: "Алла делает наброски в поездках.",
         reason: "Твёрдая обложка даёт опору для листа, когда рисуешь на коленях. Карандаш уже под рукой.",
       },
@@ -1480,7 +1401,6 @@ __SCENE__
         name: "Для Димы", model: "passport", paper: burgundy, ribbon: ivory, tag: ivory,
         studio: { key: "#704650", rim: "#512D37" },
         title: "Обложка для паспорта",
-        cue: "Летает налегке.",
         context: "Дима часто летает налегке. Паспорт носит в сумке рядом с ключами.",
         reason: "Обложка защитит паспорт от царапин, пока он лежит в сумке по дороге.",
       },
@@ -1488,7 +1408,6 @@ __SCENE__
         name: "Для Лены", model: "herb-kit", paper: ivory, ribbon: chocolate, tag: ivory,
         studio: { key: "#775C4D", rim: "#4F3932" },
         title: "Набор для зелени",
-        cue: "Любит готовить.",
         context: "Лена любит готовить.",
         reason: "Зелень из набора можно вырастить на подоконнике и срезать прямо к блюду.",
       },
@@ -1496,7 +1415,6 @@ __SCENE__
         name: "Для Иры", model: "bike-kit", paper: kraft, ribbon: burgundy, tag: ivory,
         studio: { key: "#6D4F49", rim: "#563542" },
         title: "Велоремнабор",
-        cue: "Ездит по городу на велосипеде.",
         context: "Ира ездит по городу на велосипеде.",
         reason: "Компактный ремнабор можно брать с собой, чтобы заклеить прокол в дороге.",
       },
@@ -1504,12 +1422,14 @@ __SCENE__
     let giftIndex = 0;
     let giftOpen = false;
     let giftBusy = false;
+    let giftInteracted = false;
     let confettiTimer = 0;
 
     const scene = mountImennoScene(sceneCanvas, {
       gift: gifts[giftIndex],
       ink: chocolate,
-      tagFont: "Prata, Georgia, serif",
+      tagFont: "Caveat, cursive",
+      tagFontWeight: 600,
     });
 
     function clearConfetti() {
@@ -1583,10 +1503,6 @@ __SCENE__
 
     function showGiftDetails(index) {
       const gift = gifts[index];
-      giftName.textContent = gift.name;
-      giftTitle.textContent = gift.title;
-      giftContext.textContent = gift.cue;
-      whyRecipient.textContent = gift.name;
       whyGift.textContent = gift.title;
       whyContext.textContent = gift.context;
       whyReason.textContent = gift.reason;
@@ -1595,34 +1511,34 @@ __SCENE__
       giftIndex = index;
     }
 
-    function showGiftNote(open) {
+    function updateGiftCue() {
+      giftCueText.textContent = giftOpen ? "Следующий подарок" : touchLayout.matches ? "Нажмите на коробку" : "Открыть подарок";
+    }
+
+    function showGift(open) {
       giftOpen = open;
       giftStage.dataset.open = String(open);
       giftTrigger.setAttribute("aria-expanded", String(open));
-      exampleButton.setAttribute("aria-expanded", String(open));
-      giftNote.setAttribute("aria-hidden", String(!open));
-      giftNote.inert = !open;
-      giftCueText.textContent = open ? "Следующий подарок" : "Открыть подарок";
+      whyTrigger.hidden = !open;
       giftCueIcon.textContent = open ? "→" : "+";
-      exampleButton.textContent = open ? "Следующий пример" : "Посмотреть пример";
+      updateGiftCue();
     }
 
     function setGiftBusy(busy) {
       giftBusy = busy;
       giftStage.setAttribute("aria-busy", String(busy));
       giftTrigger.setAttribute("aria-disabled", String(busy));
-      exampleButton.setAttribute("aria-disabled", String(busy));
     }
 
-    async function activateGift(event) {
+    async function activateGift() {
       if (giftBusy) return;
-      const fromExample = event.currentTarget === exampleButton;
+      giftInteracted = true;
       setGiftBusy(true);
       try {
         if (giftOpen) {
           clearConfetti();
           const nextIndex = (giftIndex + 1) % gifts.length;
-          showGiftNote(false);
+          showGift(false);
           await scene?.setOpen(false);
           showStudio(gifts[nextIndex].studio);
           await scene?.setGift(gifts[nextIndex]);
@@ -1630,25 +1546,50 @@ __SCENE__
           return;
         }
 
-        showGiftNote(true);
-        if (!motion.matches) {
-          confettiTimer = window.setTimeout(burstConfetti, 295);
-        }
+        showGift(true);
+        if (!motion.matches) confettiTimer = window.setTimeout(burstConfetti, 295);
         await scene?.setOpen(true);
-        if (fromExample) {
-          const bounds = giftNote.getBoundingClientRect();
-          if (bounds.top < 0 || bounds.bottom > window.innerHeight) {
-            giftNote.scrollIntoView({ block: "center", behavior: motion.matches ? "instant" : "smooth" });
-          }
-        }
       } finally {
         setGiftBusy(false);
+        if (!giftOpen && hoverPointer.matches && giftTrigger.matches(":hover")) scene?.setPeek(true);
       }
     }
 
+    function peekGift(visible) {
+      if (!giftOpen && !giftBusy) scene?.setPeek(visible);
+    }
+
     showGiftDetails(0);
+    updateGiftCue();
+    touchLayout.addEventListener("change", updateGiftCue);
     giftTrigger.addEventListener("click", activateGift);
-    exampleButton.addEventListener("click", activateGift);
+    giftTrigger.addEventListener("pointerenter", event => {
+      if (hoverPointer.matches && event.pointerType === "mouse") peekGift(true);
+    });
+    giftTrigger.addEventListener("pointerleave", event => {
+      if (hoverPointer.matches && event.pointerType === "mouse") peekGift(false);
+    });
+    giftTrigger.addEventListener("focus", () => {
+      if (giftTrigger.matches(":focus-visible")) peekGift(true);
+    });
+    giftTrigger.addEventListener("blur", () => {
+      if (!hoverPointer.matches || !giftTrigger.matches(":hover")) peekGift(false);
+    });
+
+    if (touchLayout.matches && !motion.matches && "IntersectionObserver" in window) {
+      const hint = new IntersectionObserver(([entry], observer) => {
+        if (entry.intersectionRatio < .55) return;
+        observer.disconnect();
+        window.setTimeout(() => {
+          if (giftInteracted || motion.matches) return;
+          peekGift(true);
+          window.setTimeout(() => {
+            if (!giftInteracted) peekGift(false);
+          }, 760);
+        }, 420);
+      }, { threshold: .55 });
+      hint.observe(sceneCanvas);
+    }
     quizResult.addEventListener("imenno:quiz-celebrate", () => {
       quizConfetti.replaceChildren();
       scatterPaper(quizConfetti, quizConfetti);
@@ -1677,6 +1618,8 @@ __SCENE__
 
     whyTrigger.addEventListener("click", () => whyDialog.showModal());
     whyLaunchButton.addEventListener("click", () => whyDialog.close());
+    const launchDialog = document.querySelector("#launch-dialog");
+    document.querySelector("#launch-button").addEventListener("click", () => launchDialog.showModal());
 
     document.querySelectorAll(".disclosure").forEach(details => {
       const summary = details.querySelector("summary");
@@ -1735,7 +1678,7 @@ __SCENE__
       const status = document.querySelector("#launch-status");
       const submit = form.querySelector("button");
       const endpoint = document.querySelector('meta[name="imenno-waitlist"]')?.content;
-      const action = endpoint ? "Сообщить о запуске" : "Сохранить в демо";
+      const action = endpoint ? "Сообщить о запуске" : "Сохранить адрес";
 
       if (endpoint) note.textContent = "Используем адрес для письма о запуске подбора.";
       field.addEventListener("input", () => {
