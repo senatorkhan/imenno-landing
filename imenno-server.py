@@ -4,6 +4,7 @@ import argparse
 from contextlib import closing
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+from mimetypes import guess_type
 import os
 from pathlib import Path
 import re
@@ -11,6 +12,8 @@ import sqlite3
 
 
 DIRECTORY = Path(__file__).resolve().parent
+ASSET_DIRECTORY = DIRECTORY / "src" / "assets"
+ASSET_PATH = re.compile(r"/src/assets/([A-Za-z0-9_-]+\.(?:jpg|svg|ttf|woff2))")
 WAITLIST_URL = "/api/waitlist"
 MAX_REQUEST_BYTES = 4096
 LOCAL_ATOM = r"[a-z0-9!#$%&'*+/=?^_`{|}~-]+"
@@ -71,7 +74,18 @@ class WaitlistHandler(BaseHTTPRequestHandler):
         self.reply(status, "application/json; charset=utf-8", json.dumps(data).encode())
 
     def do_GET(self):
-        if self.path.split("?", 1)[0] not in ("/", "/index.html", "/imenno-hero.html"):
+        path = self.path.split("?", 1)[0]
+        asset_match = ASSET_PATH.fullmatch(path)
+        if asset_match:
+            asset = ASSET_DIRECTORY / asset_match[1]
+            try:
+                content = asset.read_bytes()
+            except OSError:
+                self.reply_json(404, ok=False, error="not_found")
+                return
+            self.reply(200, guess_type(asset.name)[0] or "application/octet-stream", content)
+            return
+        if path not in ("/", "/index.html", "/imenno-hero.html"):
             self.reply_json(404, ok=False, error="not_found")
             return
         try:
