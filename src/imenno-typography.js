@@ -1,6 +1,6 @@
 (() => {
   const nbsp = "\u00a0";
-  const copySelector = "h1, h2, h3, p, figcaption, dt, dd, legend, label, button, summary, a, .quiz-progress li, .process-tag";
+  const copySelector = "h1, h2, h3, p, figcaption, dt, dd, legend, label, button, summary, a, .quiz-progress, .story-cta";
   const forwardWords = /(?<![\p{L}\p{N}‑-])(?:а|без|в|вдоль|вместо|вне|внутри|во|вокруг|да|для|до|если|за|и|из|из-за|из-под|изо|или|к|как|ко|кроме|либо|между|на|над|не|ни|но|о|об|обо|около|от|ото|перед|по|под|после|при|про|против|ради|с|со|среди|у|через|что|чтобы) (?=[\p{L}\p{N}«„“"(])/giu;
   const trailingParticles = /(?<=[\p{L}\p{N}»”]) (?=(?:б|бы|ж|же|ли|ль)(?![\p{L}\p{N}‑-]))/giu;
   const numericSpaces = /(?<=\d) (?=\d{3}(?!\d)|[₽%]|(?:кг|г|л|мл|мм|см|м|мин|ч)(?!\p{L}))/giu;
@@ -50,7 +50,7 @@
   });
 
   // These regions are rewritten by the gift, quiz and notification form.
-  document.querySelectorAll(".gift-note, .why-dialog, .quiz-questions, .quiz-result-copy, .launch-form").forEach(element => {
+  document.querySelectorAll(".gift-note, .why-dialog, .quiz-questions, .quiz-result-copy, .quiz-empty, .compare-result, .launch-form").forEach(element => {
     observer.observe(element, { childList: true, characterData: true, subtree: true });
   });
 })();

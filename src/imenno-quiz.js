@@ -8,11 +8,28 @@
   const find = id => root.querySelector("#" + id);
   const scenarioButtons = Array.from(root.querySelectorAll("[data-quiz-scenario]"));
   const panels = Array.from(root.querySelectorAll("[data-quiz-step]"));
-  const progress = Array.from(find("quiz-progress").querySelectorAll("[data-progress-step]"));
+  const progress = find("quiz-progress");
   const questions = find("quiz-questions");
   const clues = find("quiz-clues");
   const history = find("quiz-history");
-  const baseline = find("quiz-baseline");
+  const intro = find("quiz-intro");
+  const position = find("quiz-position");
+  const clueTitle = find("quiz-clue-title");
+  const revise = find("quiz-revise");
+  const copy = find("quiz-copy");
+  const copyStatus = find("quiz-copy-status");
+  const manual = find("quiz-manual");
+  const manualText = find("quiz-copy-text");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const storyCopy = {
+    close: ["Маша любит читать. Книги ей уже дарили.", "Где Маша обычно читает?"],
+    colleague: ["Коллега любит кофе. Кружку ей уже дарили.", "Что вы знаете о коллеге?"],
+  };
+  const animateIn = target => {
+    if (reduced.matches || !target?.animate) return;
+    target.animate([{ opacity: 0.45, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }],
+      { duration: 280, easing: "cubic-bezier(.22,.7,.23,1)" });
+  };
   const back = find("quiz-back");
   const next = find("quiz-next");
   const result = find("quiz-result");
@@ -91,8 +108,7 @@
     history.replaceChildren(...scenario.gifts.map(({ id, historyLabel }) =>
       makeOption("quiz-history", id, historyLabel, "checkbox")
     ));
-    baseline.textContent = scenario.baselineHistory || "";
-    baseline.hidden = !scenario.baselineHistory;
+    [intro.textContent, clueTitle.textContent] = storyCopy[scenarioKey];
   }
 
   function syncAnswers() {
@@ -130,19 +146,17 @@
 
   function updateProgress() {
     const { step } = getState();
-    for (const item of progress) {
-      const index = Number(item.dataset.progressStep);
-      const current = index === step;
-      item.dataset.state = index < step ? "complete" : current ? "current" : "upcoming";
-      if (current) item.setAttribute("aria-current", "step");
-      else item.removeAttribute("aria-current");
-    }
+    position.textContent = "Шаг " + (step + 1) + " из " + panels.length;
+    progress.style.setProperty("--progress", (step + 1) / panels.length);
   }
 
   function renderQuestion({ moveFocus = false } = {}) {
     const { step } = getState();
     const visual = stepPhotos[scenarioKey]?.[step];
-    if (scenePhoto && visual && scenePhoto.getAttribute("src") !== visual) scenePhoto.src = visual;
+    if (scenePhoto && visual && scenePhoto.getAttribute("src") !== visual) {
+      scenePhoto.src = visual;
+      animateIn(scenePhoto);
+    }
     for (const panel of panels) {
       const inactive = Number(panel.dataset.quizStep) !== step;
       panel.hidden = inactive;
@@ -153,7 +167,10 @@
     updateProgress();
     if (moveFocus) {
       const panel = panels.find(question => Number(question.dataset.quizStep) === step);
-      panel?.querySelector("[data-quiz-heading]")?.focus({ preventScroll: true });
+      const heading = panel?.querySelector("[data-quiz-heading]");
+      heading?.focus({ preventScroll: true });
+      if (heading?.getBoundingClientRect().top < 0) heading.scrollIntoView({ block: "center" });
+      animateIn(panel);
     }
   }
 
@@ -181,7 +198,27 @@
     match.hidden = !activeGift;
     empty.hidden = Boolean(activeGift);
     replace.hidden = !activeGift;
-    if (!activeGift) return;
+    copy.hidden = !activeGift;
+    revise.hidden = Boolean(activeGift);
+    manual.hidden = true;
+    manualText.value = "";
+    copyStatus.textContent = "";
+    copy.textContent = "Скопировать идею";
+    resultDetails.open = false;
+    if (!activeGift) {
+      find("quiz-dialog-title").textContent = "Результат подбора";
+      const higherBudget = demo.rank(scenarioKey, { ...answers, budget: 3000 })[0];
+      const everyoneExcluded = state.excluded.size === scenario.gifts.length;
+      find("quiz-empty-reason").textContent = higherBudget
+        ? "В этом бюджете подходящие варианты закончились. Если изменить лимит, можно рассмотреть ещё один подарок за " + money.format(higherBudget.price) + "."
+        : everyoneExcluded
+          ? "Все подарки в этой истории уже отмечены. Проверьте список или выберите другую историю."
+          : "Оставшиеся идеи не подходят к выбранной привычке. Проверьте прошлые подарки или измените первый ответ.";
+      revise.dataset.step = higherBudget ? "1" : "2";
+      revise.textContent = higherBudget ? "Изменить бюджет" : "Проверить отметки";
+      return;
+    }
+    find("quiz-dialog-title").textContent = scenarioKey === "close" ? "Идея для Маши" : "Идея для коллеги";
 
     const image = images[activeGift.photo];
     photo.hidden = !image;
@@ -228,8 +265,8 @@
     for (const choice of scenarioButtons) choice.setAttribute("aria-pressed", String(choice === button));
     renderChoices();
     renderQuestion();
-    const position = "Вопрос " + (getState().step + 1) + " из " + panels.length + ".";
-    status.textContent = button.textContent.trim() + ". " + position;
+    status.textContent = button.textContent.trim() + ". " + position.textContent + ".";
+    animateIn(questions);
   }
 
   function advance() {
@@ -268,6 +305,40 @@
   });
 
   for (const button of scenarioButtons) button.addEventListener("click", () => changeScenario(button));
+  for (const link of document.querySelectorAll("[data-story]")) {
+    link.addEventListener("click", event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const chosen = scenarioButtons.find(button => button.dataset.quizScenario === link.dataset.story);
+      if (!chosen) return;
+      changeScenario(chosen);
+      getState().step = 0;
+      renderQuestion();
+    });
+  }
+
+  // Each comparison uses the same ranking and data as the full quiz.
+  const compareButtons = Array.from(document.querySelectorAll("[data-compare]"));
+  const comparePhoto = document.getElementById("compare-image");
+  function compare(choice, animate = true) {
+    const clue = choice.dataset.compare;
+    const gift = demo.rank("colleague", {clue, occasion: "birthday", budget: 3000, excluded: []})[0];
+    if (!gift) return;
+    for (const button of compareButtons) button.setAttribute("aria-pressed", String(button === choice));
+    comparePhoto.src = images[gift.photo];
+    comparePhoto.alt = gift.alt;
+    document.getElementById("compare-name").textContent = gift.title;
+    document.getElementById("compare-price").textContent = "≈ " + money.format(gift.price);
+    document.getElementById("compare-reason").textContent = gift.fit[clue].text;
+    if (animate) {
+      animateIn(comparePhoto);
+      animateIn(document.querySelector(".compare-result figcaption"));
+    }
+  }
+  for (const button of compareButtons) button.addEventListener("click", () => {
+    if (button.getAttribute("aria-pressed") !== "true") compare(button);
+  });
+  if (compareButtons.length) compare(compareButtons[0], false);
+
   next.addEventListener("click", event => {
     event.preventDefault();
     advance();
@@ -283,6 +354,25 @@
     event.preventDefault();
     if (result.open) result.close("edit");
   });
+  revise.addEventListener("click", () => result.close("revise"));
+  copy.addEventListener("click", async () => {
+    const selected = activeGift;
+    if (!selected) return;
+    const text = selected.title + " · ≈ " + money.format(selected.price) + "\n" + selected.fit[getState().clue].text;
+    try {
+      await navigator.clipboard.writeText(text);
+      if (!result.open || selected !== activeGift) return;
+      copy.textContent = "Скопировано";
+      copyStatus.textContent = "Идея скопирована в буфер обмена.";
+    } catch {
+      if (!result.open || selected !== activeGift) return;
+      manual.hidden = false;
+      manualText.value = text;
+      manualText.focus();
+      manualText.select();
+      manualText.scrollIntoView({ block: "nearest" });
+    }
+  });
   replace.addEventListener("click", event => {
     event.preventDefault();
     if (!result.open || !activeGift) return;
@@ -290,11 +380,12 @@
     syncAnswers();
     renderResult();
     focusResult();
+    if (activeGift) animateIn(match);
   });
   result.addEventListener("close", () => {
     result.dispatchEvent(new CustomEvent("imenno:quiz-clear", { bubbles: true }));
-    if (result.returnValue === "edit") {
-      getState().step = 0;
+    if (result.returnValue === "edit" || result.returnValue === "revise") {
+      getState().step = result.returnValue === "edit" ? 0 : Number(revise.dataset.step);
       renderQuestion({ moveFocus: true });
     } else {
       next.focus({ preventScroll: true });
