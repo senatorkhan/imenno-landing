@@ -57,6 +57,7 @@
     document.querySelectorAll("#situations .situation-image"),
     image => image.getAttribute("src"),
   );
+  const narrowScene = matchMedia("(max-width: 760px)");
   const stepPhotos = {
     close: [readingPhoto, images.sleeve, images.stand],
     colleague: [coffeePhoto, images.voucher, images.chocolate],
@@ -148,11 +149,13 @@
     const { step } = getState();
     position.textContent = "Шаг " + (step + 1) + " из " + panels.length;
     progress.style.setProperty("--progress", (step + 1) / panels.length);
+    status.textContent = scenarioButtons.find(b => b.dataset.quizScenario === scenarioKey).textContent.trim() + ". " + position.textContent + ".";
   }
 
   function renderQuestion({ moveFocus = false } = {}) {
     const { step } = getState();
-    const visual = stepPhotos[scenarioKey]?.[step];
+    // Keep the full story photo in the wide, shallow mobile frame.
+    const visual = stepPhotos[scenarioKey]?.[narrowScene.matches ? 0 : step];
     if (scenePhoto && visual && scenePhoto.getAttribute("src") !== visual) {
       scenePhoto.src = visual;
       animateIn(scenePhoto);
@@ -265,7 +268,6 @@
     for (const choice of scenarioButtons) choice.setAttribute("aria-pressed", String(choice === button));
     renderChoices();
     renderQuestion();
-    status.textContent = button.textContent.trim() + ". " + position.textContent + ".";
     animateIn(questions);
   }
 
@@ -376,6 +378,7 @@
   replace.addEventListener("click", event => {
     event.preventDefault();
     if (!result.open || !activeGift) return;
+    result.dispatchEvent(new CustomEvent("imenno:quiz-clear", { bubbles: true }));
     getState().excluded.add(activeGift.id);
     syncAnswers();
     renderResult();
@@ -392,6 +395,7 @@
     }
   });
 
+  narrowScene.addEventListener("change", () => renderQuestion());
   resultTitle.tabIndex = -1;
   emptyTitle.tabIndex = -1;
   renderChoices();
