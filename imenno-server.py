@@ -10,11 +10,12 @@ DIRECTORY = Path(__file__).resolve().parent
 PAGE = DIRECTORY / "index.html"
 ASSET_TYPES = {
     ".jpg": "image/jpeg",
+    ".pdf": "application/pdf",
     ".svg": "image/svg+xml",
     ".ttf": "font/ttf",
     ".woff2": "font/woff2",
 }
-ASSET_PATH = re.compile(r"/src/assets/([A-Za-z0-9_-]+\.(?:jpg|svg|ttf|woff2))")
+ASSET_PATH = re.compile(r"/src/assets/([A-Za-z0-9_-]+\.(?:jpg|pdf|svg|ttf|woff2))")
 
 
 def web_file(path):

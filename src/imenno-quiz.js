@@ -59,8 +59,8 @@
   );
   const narrowScene = matchMedia("(max-width: 760px)");
   const stepPhotos = {
-    close: [readingPhoto, images.sleeve, images.stand],
-    colleague: [coffeePhoto, images.voucher, images.chocolate],
+    close: [readingPhoto, images.sleeve, images.light, images.stand],
+    colleague: [coffeePhoto, images.voucher, images.drip, images.chocolate],
   };
   const money = new Intl.NumberFormat("ru-RU", {
     style: "currency",
@@ -72,6 +72,7 @@
   const nextLabel = next.textContent.trim() || "Дальше";
   const chosenScenario = scenarioButtons.find(button => button.getAttribute("aria-pressed") === "true");
   const lastStep = panels.length - 1;
+  const requiredAnswers = ["clue", "occasion", "budget"];
   const states = Object.fromEntries(Object.keys(demo.scenarios).map(key => [
     key,
     { step: 0, clue: "", occasion: "", budget: 0, excluded: new Set() },
@@ -133,9 +134,8 @@
   }
 
   function currentStepHasAnswer(state) {
-    if (state.step === 0) return Boolean(state.clue);
-    if (state.step === 1) return Boolean(state.occasion && state.budget);
-    return true;
+    // History is optional. Each earlier answer unlocks just its own next step.
+    return requiredAnswers.every((field, index) => index > state.step || Boolean(state[field]));
   }
 
   function updateControls() {
@@ -217,7 +217,7 @@
         : everyoneExcluded
           ? "Все подарки в этой истории уже отмечены. Проверьте список или выберите другую историю."
           : "Оставшиеся идеи не подходят к выбранной привычке. Проверьте прошлые подарки или измените первый ответ.";
-      revise.dataset.step = higherBudget ? "1" : "2";
+      revise.dataset.step = String(higherBudget ? requiredAnswers.indexOf("budget") : lastStep);
       revise.textContent = higherBudget ? "Изменить бюджет" : "Проверить отметки";
       return;
     }

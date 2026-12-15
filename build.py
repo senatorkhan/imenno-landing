@@ -32,6 +32,8 @@ def build(destination, *, embed_assets=False, source=SOURCE):
         "__LOGO__": asset_url("imenno-full-reverse-ivory.svg", embed_assets),
         "__GIFTED_IMAGE__": asset_url("imenno-situation-gifted-editorial.jpg", embed_assets),
         "__UNKNOWN_IMAGE__": asset_url("imenno-situation-colleague-editorial.jpg", embed_assets),
+        "__TAGS_PDF__": asset_url("imenno-gift-tags.pdf", embed_assets),
+        "__TAGS_PREVIEW__": asset_url("imenno-tags-preview.jpg", embed_assets),
         "__MODELS__": (source / "imenno-gifts.js").read_text(encoding="utf-8"),
         "__SCENE__": (source / "imenno-scene.js").read_text(encoding="utf-8"),
         "__QUIZ_DATA__": (source / "imenno-quiz-data.js").read_text(encoding="utf-8"),

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#2D211C">
   <title>Именно — персональный подбор подарков</title>
-  <meta name="description" content="Попробуйте подобрать подарок для близкого человека или коллеги. Три коротких шага, идея в рамках бюджета и объяснение, почему она подходит.">
+  <meta name="description" content="Попробуйте подобрать подарок для близкого человека или коллеги. Четыре коротких шага, идея в рамках бюджета и объяснение, почему она подходит.">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:title" content="Именно — персональный подбор подарков">
   <meta property="og:description" content="Узнайте, как одна деталь о человеке меняет выбор подарка.">
@@ -191,7 +191,7 @@
       isolation: isolate;
     }
 
-    .situations .section-title { margin-bottom: clamp(18px, 2vw, 26px); text-wrap: wrap; }
+    .situations .section-title { margin-bottom: clamp(40px, 4.4vw, 64px); text-wrap: wrap; }
 
     .situations h2 span {
       display: block;
@@ -283,16 +283,13 @@
 
     .quiz-hint { margin: 0 0 16px; color: var(--muted); }
     .quiz-questions fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-    .quiz-questions legend { padding: 0; margin-bottom: 8px; color: var(--burgundy); font-size: var(--type-ui); font-weight: 600; }
 
     .quiz-options {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1fr);
       gap: 8px;
     }
 
-    .quiz-options--stack { grid-template-columns: minmax(0, 1fr); }
-    .quiz-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px var(--grid-gap); }
 
     .quiz-option {
       display: flex;
@@ -700,16 +697,37 @@
 
     .faq-inner { align-items: start; row-gap: 24px; }
 
-    .launch-section {
-      background: var(--sand);
-      text-align: center;
+    .launch-section { background: var(--sand); }
+    .launch-content { align-items: start; row-gap: 20px; text-align: left; }
+    .launch-content p { margin: 0 0 22px; max-width: 42ch; color: var(--muted); }
+    #launch-button { min-height: 52px; padding-inline: 22px; gap: 24px; }
+    #launch-button:hover .arrow { translate: 4px 0; }
+
+    .launch-dialog { width: min(728px, calc(100vw - 32px)); }
+    .launch-dialog h2 { margin: 0 34px 20px 0; text-wrap: balance; }
+    .launch-gift {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      align-items: center;
+      gap: 24px;
     }
-
-    .launch-content { max-width: 680px; }
-    .launch-content p { margin: 20px auto 24px; max-width: 42ch; color: var(--muted); }
-
-    .launch-dialog { width: min(560px, calc(100vw - 32px)); }
-    .launch-dialog h2 { margin: 0 40px 20px 0; }
+    .launch-gift img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+    .launch-gift h3 { margin: 0 0 8px; font-size: var(--type-body); line-height: 1.3; font-weight: 600; }
+    .launch-gift p { margin: 0 0 16px; font-size: var(--type-ui); color: var(--muted); line-height: 1.45; }
+    .launch-gift .button { gap: 14px; }
+    .launch-gift svg { width: 18px; height: 18px; }
+    .launch-form, .launch-done { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--rule); }
+    .launch-done h3 { margin: 0 0 8px; font-size: var(--type-body); }
+    .launch-done p { font-size: var(--type-ui); }
+    @media (max-width: 620px) {
+      .launch-dialog { width: min(440px, calc(100vw - 28px)); padding: 20px; }
+      .launch-dialog h2 { margin-bottom: 16px; }
+      .launch-gift { grid-template-columns: minmax(0,1fr); gap: 14px; }
+      .launch-gift img { max-height: 188px; object-fit: cover; }
+      .launch-gift .button { width: 100%; }
+      .launch-form, .launch-done { margin-top: 18px; padding-top: 16px; }
+      .launch-gift p { margin-bottom: 12px; }
+    }
 
     .launch-form label { display: block; margin-bottom: 8px; font-size: var(--type-ui); font-weight: 600; }
     .launch-fields { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
@@ -788,7 +806,7 @@
 
     .footer-inner img { display: block; width: 128px; }
 
-    @media (max-width: 540px) {
+    @media (max-width: 620px) {
       .launch-fields { grid-template-columns: minmax(0, 1fr); }
     }
 
@@ -939,13 +957,11 @@
     .quiz-intro { color: var(--muted); margin: 0; min-height: 3em; line-height: 1.5; }
     .quiz-progress { display: flex; gap: 16px; align-items: center; color: var(--burgundy); font-weight: 600; font-size: var(--type-caption); margin: 16px 0; }
     .progress-line { flex: 1; background: var(--sand); height: 2px; }
-    .progress-line span { display: block; background: var(--burgundy); width: 100%; height: 100%; transform-origin: left; transform: scaleX(var(--progress, .3333)); transition: transform .32s ease; }
+    .progress-line span { display: block; background: var(--burgundy); width: 100%; height: 100%; transform-origin: left; transform: scaleX(var(--progress, .25)); transition: transform .32s ease; }
     .quiz-step-stack { flex: 1; }
     #quiz-clues { grid-template-rows: repeat(4, minmax(var(--option-min, 48px), auto)); }
-    .quiz-options:not(.quiz-options--stack) { grid-template-columns: minmax(0,1fr); }
     .quiz-questions h3 { margin-bottom: 16px; }
     .quiz-hint { font-size: var(--type-ui); margin-bottom: 12px; }
-    .quiz-fields { column-gap: 12px; }
     .quiz-option { line-height: 1.32; background: #F3EEE6; }
     .quiz-option:has(input:checked) { color: var(--burgundy); }
     #quiz-next { min-width: 45%; }
@@ -984,7 +1000,7 @@
     #compare-price { white-space: nowrap; color: var(--soft-ivory); font-size: var(--type-ui); }
     .compare-result p { min-height: 4.65em; max-width: none; }
     .launch-done p { color: var(--muted); }
-    .launch-dialog .launch-note { margin-top: 16px; }
+    .launch-dialog .launch-note { margin-top: 10px; }
     .faq-section summary { min-height: 58px; }
     @media (min-width: 1110px) {
       .quiz-intro { min-height: 1.5em; }
@@ -998,9 +1014,6 @@
       .hero { min-height: clamp(640px,72svh,830px); }
     }
     @media (min-width: 761px) and (max-width: 1000px) {
-      .quiz-fields { grid-template-columns: minmax(0,1fr); }
-      .quiz-options--stack { grid-template-columns: repeat(2,minmax(0,1fr)); }
-      .quiz-fields .quiz-option { padding: 8px; gap: 6px; font-size: var(--type-caption); }
       .quiz-stage { column-gap: 22px; }
       .quiz-questions h3 { font-size: 1.3rem; }
       .compare-title { display: block; min-height: 4em; }
@@ -1028,12 +1041,8 @@
       .quiz-progress { margin: 14px 0 12px; }
       .quiz-questions h3 { margin-bottom: 12px; font-size: 1.25rem; line-height: 1.2; }
       .quiz-options { gap: 6px; }
-      .quiz-fields { grid-template-columns: minmax(0,1fr); gap: 10px; }
-      .quiz-questions legend { margin-bottom: 5px; font-size: var(--type-caption); }
-      .quiz-options--stack { grid-template-columns: repeat(2,minmax(0,1fr)); }
       .quiz-option { min-height: 46px; gap: 10px; }
       #quiz-clues { --option-min: 46px; }
-      .quiz-fields .quiz-option { padding: 6px 8px; gap: 7px; font-size: var(--type-caption); }
       .quiz-hint { font-size: var(--type-caption); line-height: 1.35; }
       .quiz-actions { margin-top: 16px; }
       #quiz-next { flex: 1; padding-inline: 8px; }
@@ -1082,7 +1091,6 @@
       #quiz-back { padding-right: 0; }
       .quiz-result-actions { padding-inline: 12px; }
       .quiz-result-actions .text-action { font-size: .75rem; }
-      .quiz-fields .quiz-option { padding-inline: 6px; }
       .quiz-option { font-size: .9375rem; }
       .gift-why-trigger { font-size: .8125rem; }
     }
@@ -1170,7 +1178,7 @@
     <section class="section-band selection-demo" id="demo" aria-labelledby="demo-title">
       <div class="site-shell">
         <h2 class="section-title" id="demo-title">Выберите историю</h2>
-        <p class="selection-intro">Три шага до идеи подарка</p>
+        <p class="selection-intro">Четыре шага до идеи подарка</p>
         <div class="demo-panel">
           <div class="quiz-stage">
             <div class="demo-tabs" role="group" aria-label="Кому выбираем подарок?">
@@ -1183,7 +1191,7 @@
             <div class="quiz-questions" id="quiz-questions">
               <p id="quiz-intro" class="quiz-intro"></p>
               <div class="quiz-progress" id="quiz-progress">
-                <span id="quiz-position">Шаг 1 из 3</span>
+                <span id="quiz-position">Шаг 1 из 4</span>
                 <span class="progress-line" aria-hidden="true"><span></span></span>
               </div>
               <div class="quiz-step-stack">
@@ -1195,26 +1203,26 @@
                 </div>
 
                 <div data-quiz-step="1" hidden>
-                  <h3 tabindex="-1" data-quiz-heading>Какой повод и бюджет?</h3>
-                  <div class="quiz-fields">
-                    <fieldset>
-                      <legend>Повод</legend>
-                      <div class="quiz-options quiz-options--stack">
-                        <label class="quiz-option"><input type="radio" name="quiz-occasion" value="birthday"><span>День рождения</span></label>
-                        <label class="quiz-option"><input type="radio" name="quiz-occasion" value="attention"><span>Знак внимания</span></label>
-                      </div>
-                    </fieldset>
-                    <fieldset>
-                      <legend>Бюджет</legend>
-                      <div class="quiz-options quiz-options--stack">
-                        <label class="quiz-option"><input type="radio" name="quiz-budget" value="1500"><span>До 1 500 ₽</span></label>
-                        <label class="quiz-option"><input type="radio" name="quiz-budget" value="3000"><span>До 3 000 ₽</span></label>
-                      </div>
-                    </fieldset>
-                  </div>
+                  <h3 tabindex="-1" data-quiz-heading id="quiz-occasion-title">Какой повод?</h3>
+                  <fieldset aria-labelledby="quiz-occasion-title">
+                    <div class="quiz-options">
+                      <label class="quiz-option"><input type="radio" name="quiz-occasion" value="birthday"><span>День рождения</span></label>
+                      <label class="quiz-option"><input type="radio" name="quiz-occasion" value="attention"><span>Просто знак внимания</span></label>
+                    </div>
+                  </fieldset>
                 </div>
 
                 <div data-quiz-step="2" hidden>
+                  <h3 tabindex="-1" data-quiz-heading id="quiz-budget-title">Какой у вас бюджет?</h3>
+                  <fieldset aria-labelledby="quiz-budget-title">
+                    <div class="quiz-options">
+                      <label class="quiz-option"><input type="radio" name="quiz-budget" value="1500"><span>До 1 500 ₽</span></label>
+                      <label class="quiz-option"><input type="radio" name="quiz-budget" value="3000"><span>До 3 000 ₽</span></label>
+                    </div>
+                  </fieldset>
+                </div>
+
+                <div data-quiz-step="3" hidden>
                   <h3 tabindex="-1" data-quiz-heading id="quiz-history-title">Что уже дарили?</h3>
                   <p class="quiz-hint">Отметьте повторы или пропустите этот шаг.</p>
                   <fieldset aria-labelledby="quiz-history-title">
@@ -1306,7 +1314,7 @@
         <div class="launch-faq">
           <details class="disclosure">
             <summary class="disclosure-summary">Как попробовать подбор?<span class="disclosure-icon" aria-hidden="true"></span></summary>
-            <div class="disclosure-content"><p><a href="#demo">Выберите одну из двух историй</a> и ответьте на три вопроса. Вы увидите подарок, примерную цену и объяснение. Идею можно скопировать в заметки.</p></div>
+            <div class="disclosure-content"><p><a href="#demo">Выберите одну из двух историй</a> и ответьте на четыре вопроса. Вы увидите подарок, примерную цену и объяснение. Идею можно скопировать в заметки.</p></div>
           </details>
           <details class="disclosure">
             <summary class="disclosure-summary">Что, если я мало знаю о человеке?<span class="disclosure-icon" aria-hidden="true"></span></summary>
@@ -1328,10 +1336,12 @@
       </div>
     </section>
     <section class="section-band launch-section" id="launch" aria-labelledby="launch-title">
-      <div class="site-shell launch-content">
+      <div class="site-shell site-grid launch-content">
         <h2 class="section-title" id="launch-title">Кого вы хотите порадовать?</h2>
-        <p>В полной версии «Именно» вы сможете подобрать подарок для любого человека.</p>
-        <button class="button" id="launch-button" type="button" aria-haspopup="dialog" aria-controls="launch-dialog">Узнать о запуске</button>
+        <div>
+          <p>Вспомните одну деталь о человеке. Например, как он проводит воскресное утро.</p>
+          <button class="button" id="launch-button" type="button" aria-haspopup="dialog" aria-controls="launch-dialog">Подобрать подарок<span class="arrow" aria-hidden="true">→</span></button>
+        </div>
       </div>
     </section>
   </main>
@@ -1362,16 +1372,28 @@
 
   <dialog class="launch-dialog" id="launch-dialog" aria-labelledby="launch-dialog-title">
     <form method="dialog"><button class="icon-button close" aria-label="Закрыть">×</button></form>
-    <h2 class="section-subtitle" id="launch-dialog-title" tabindex="-1" autofocus>Узнать о запуске</h2>
+    <h2 class="section-subtitle" id="launch-dialog-title" tabindex="-1" autofocus>Ой, персональный подбор пока недоступен</h2>
+    <div class="launch-gift">
+      <img src="__TAGS_PREVIEW__" width="840" height="540" alt="Три подарочные бирки с местом для имени" loading="lazy" decoding="async">
+      <div>
+        <h3>А вот и подарок для вас</h3>
+        <p>Шесть бирок для подарков на одном листе А4. Распечатайте, вырежьте и подпишите от руки.</p>
+        <a class="button" id="tags-download" href="__TAGS_PDF__" download="imenno-gift-tags.pdf">
+          Скачать бирки в PDF
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M10 2v11m-4-4 4 4 4-4M3 14v3h14v-3"/></svg>
+        </a>
+      </div>
+    </div>
     <form class="launch-form" id="launch-form" method="dialog" autocomplete="off">
-      <label for="launch-email">Электронная почта</label>
+      <label for="launch-email">Узнать о запуске по почте</label>
       <div class="launch-fields">
         <input id="launch-email" type="email" placeholder="name@example.com" aria-describedby="launch-note" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="254" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" required>
-        <button class="button" type="submit">Сообщить о запуске</button>
+        <button class="button button--outline" type="submit">Сообщить мне</button>
       </div>
       <p class="launch-note" id="launch-note">Это демо. Адрес никуда не отправляется и не сохраняется.</p>
     </form>
     <div class="launch-done" id="launch-done" hidden>
+      <h3 id="launch-thanks" tabindex="-1">Спасибо за интерес!</h3>
       <p>В демоверсии мы не сохраняем адрес и не отправляем письма.</p>
       <button class="button" id="launch-close" type="button">Готово</button>
     </div>
@@ -1730,20 +1752,17 @@ __SCENE__
     (() => {
       const form = document.querySelector("#launch-form");
       const done = document.querySelector("#launch-done");
-      const title = document.querySelector("#launch-dialog-title");
-      const label = title.textContent;
+      const thanks = document.querySelector("#launch-thanks");
       form.addEventListener("submit", event => {
         event.preventDefault();
         form.reset();
         form.hidden = true;
-        title.textContent = "Спасибо за интерес!";
         done.hidden = false;
-        title.focus();
+        thanks.focus();
       });
       document.querySelector("#launch-close").addEventListener("click", () => launchDialog.close());
       launchDialog.addEventListener("close", () => {
         form.reset();
-        title.textContent = label;
         form.hidden = false;
         done.hidden = true;
       });
