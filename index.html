@@ -799,6 +799,8 @@
     .landing-footer {
       color-scheme: light;
       background: var(--sand);
+      /* Cover the subpixel seam where the two paper surfaces meet. */
+      box-shadow: 0 -2px var(--sand);
       color: var(--burgundy);
       padding-bottom: clamp(32px, 4vw, 56px);
     }
@@ -1438,9 +1440,15 @@
       </p>
       <div class="footer-ribbon" aria-hidden="true">
         <svg class="ribbon-long" viewBox="0 0 800 108" preserveAspectRatio="none" fill="currentColor">
-          <path d="M1 66C85 28 172 49 262 67S439 98 524 44C565 18 535 7 510 22L506 18C540 -1 581 15 530 51C446 107 349 93 261 73S84 31 0 77L7 68Z"/>
+          <defs>
+            <linearGradient id="ribbon-fold" gradientUnits="userSpaceOnUse" x1="455" y1="78" x2="526" y2="45">
+              <stop stop-color="currentColor"/>
+              <stop offset=".56" stop-color="#461421"/>
+              <stop offset=".83" stop-color="currentColor"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#ribbon-fold)" d="M1 66C85 28 172 49 262 67S439 98 524 44C565 18 535 7 510 22L506 18C540 -1 581 15 530 51C446 107 349 93 261 73S84 31 0 77L7 68Z"/>
           <path fill="#973e50" d="M7 65C86 30 166 49 260 68C365 89 442 96 525 45C440 101 352 84 260 70C163 50 81 32 7 69Z"/>
-          <path fill="#481722" d="M464 72Q477 68 489 63L500 69Q486 75 473 78Z"/>
           <path d="M506 18C474 37 482 68 526 77C615 95 720 27 800 57V52C711 23 621 85 528 70C488 64 481 37 510 22Z"/>
           <path fill="#994356" d="M507 19C477 39 486 68 529 75C616 90 708 31 786 50C703 32 614 90 528 73C486 66 481 39 507 19Z"/>
         </svg>
