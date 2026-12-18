@@ -22,8 +22,8 @@
   const manualText = find("quiz-copy-text");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const storyCopy = {
-    close: ["Маша любит читать. Книги ей уже дарили.", "Где Маша обычно читает?"],
-    colleague: ["Коллега любит кофе. Кружку ей уже дарили.", "Что вы знаете о коллеге?"],
+    close: ["Маше вы уже дарили книги.", "Где Маша читает?"],
+    colleague: ["Коллега любит кофе. Кружку ей уже дарили.", "Что вы о ней знаете?"],
   };
   const animateIn = target => {
     if (reduced.matches || !target?.animate) return;
@@ -108,7 +108,7 @@
       makeOption("quiz-clue", id, label, "radio")
     ));
     history.replaceChildren(...scenario.gifts.map(({ id, historyLabel }) =>
-      makeOption("quiz-history", id, historyLabel, "checkbox")
+      makeOption("quiz-history", id, historyLabel.charAt(0).toUpperCase() + historyLabel.slice(1), "checkbox")
     ));
     [intro.textContent, clueTitle.textContent] = storyCopy[scenarioKey];
   }
@@ -142,7 +142,7 @@
     const state = getState();
     back.hidden = state.step === 0;
     next.disabled = !currentStepHasAnswer(state);
-    next.textContent = state.step === lastStep ? "Показать подарок" : nextLabel;
+    next.textContent = state.step === lastStep ? "Посмотреть идею" : nextLabel;
   }
 
   function updateProgress() {
@@ -178,14 +178,13 @@
   }
 
   function writeExcluded(scenario, state) {
-    const notes = [];
-    if (scenario.baselineHistory) notes.push(scenario.baselineHistory);
     const titles = scenario.gifts
       .filter(gift => state.excluded.has(gift.id))
-      .map(gift => "«" + gift.historyLabel + "»");
-    if (titles.length) notes.push("Из подбора убрали " + list.format(titles) + ".");
-    excluded.textContent = notes.join(" ");
-    excludedRow.hidden = notes.length === 0;
+      .map(gift => gift.historyLabel);
+    if (scenario.baselineHistory) titles.unshift(scenario.baselineHistory);
+    const historyText = list.format(titles);
+    excluded.textContent = historyText.charAt(0).toUpperCase() + historyText.slice(1) + ".";
+    excludedRow.hidden = titles.length === 0;
   }
 
   function renderResult() {
@@ -208,20 +207,21 @@
     copyStatus.textContent = "";
     copy.textContent = "Скопировать идею";
     resultDetails.open = false;
+    find("quiz-dialog-title").textContent = scenarioKey === "close" ? "Подарок для Маши" : "Подарок для коллеги";
     if (!activeGift) {
-      find("quiz-dialog-title").textContent = "Результат подбора";
       const higherBudget = demo.rank(scenarioKey, { ...answers, budget: 3000 })[0];
       const everyoneExcluded = state.excluded.size === scenario.gifts.length;
       find("quiz-empty-reason").textContent = higherBudget
-        ? "В этом бюджете подходящие варианты закончились. Если изменить лимит, можно рассмотреть ещё один подарок за " + money.format(higherBudget.price) + "."
+        ? "В этой истории больше нет подходящих идей до " + money.format(state.budget) + ". Можно вернуться к ответам или изменить сумму."
         : everyoneExcluded
-          ? "Все подарки в этой истории уже отмечены. Проверьте список или выберите другую историю."
-          : "Оставшиеся идеи не подходят к выбранной привычке. Проверьте прошлые подарки или измените первый ответ.";
+          ? "Все три подарка из этой истории уже были. Можно проверить список или попробовать другую историю."
+          : scenarioKey === "close"
+            ? "В этом примере вы уже отметили всё, что подходит Маше. Если она читает ещё где-то, выберите другое место на первом шаге."
+            : "Другие идеи не подходят к тому, что вы рассказали о коллеге. Если вспомните ещё одну привычку, вернитесь к первому вопросу.";
       revise.dataset.step = String(higherBudget ? requiredAnswers.indexOf("budget") : lastStep);
-      revise.textContent = higherBudget ? "Изменить бюджет" : "Проверить отметки";
+      revise.textContent = higherBudget ? "Изменить бюджет" : "Проверить список";
       return;
     }
-    find("quiz-dialog-title").textContent = scenarioKey === "close" ? "Идея для Маши" : "Идея для коллеги";
 
     const image = images[activeGift.photo];
     photo.hidden = !image;
@@ -232,14 +232,7 @@
     resultPrice.textContent = money.format(activeGift.price);
     fit.textContent = activeGift.fit[state.clue].text;
     occasionReason.textContent = activeGift.occasions[state.occasion].text;
-    const preferred = demo.rank(scenarioKey, {
-      ...answers,
-      budget: Math.max(...scenario.gifts.map(gift => gift.price)),
-    })[0];
-    const tradeoff = preferred?.price > state.budget
-      ? " «" + preferred.title + "» выходит за этот лимит."
-      : "";
-    budgetReason.textContent = "Укладывается в лимит до " + money.format(state.budget) + "." + tradeoff;
+    budgetReason.textContent = "До " + money.format(state.budget) + ". Цена в примере приблизительная.";
     writeExcluded(scenario, state);
     check.textContent = activeGift.check;
   }
@@ -360,12 +353,17 @@
   copy.addEventListener("click", async () => {
     const selected = activeGift;
     if (!selected) return;
-    const text = selected.title + " · ≈ " + money.format(selected.price) + "\n" + selected.fit[getState().clue].text;
+    const text = [
+      selected.title + " · около " + money.format(selected.price),
+      selected.fit[getState().clue].text,
+      selected.occasions[getState().occasion].text,
+      selected.check,
+    ].join("\n");
     try {
       await navigator.clipboard.writeText(text);
       if (!result.open || selected !== activeGift) return;
       copy.textContent = "Скопировано";
-      copyStatus.textContent = "Идея скопирована в буфер обмена.";
+      copyStatus.textContent = "Идею можно вставить в заметки или сообщение.";
     } catch {
       if (!result.open || selected !== activeGift) return;
       manual.hidden = false;
