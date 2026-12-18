@@ -697,7 +697,7 @@
 
     .faq-inner { align-items: start; row-gap: 24px; }
 
-    .launch-section { background: var(--sand); padding-bottom: clamp(36px, 4.5vw, 64px); }
+    .launch-section { background: var(--sand); }
     .launch-content { align-items: start; row-gap: 20px; text-align: left; }
     .launch-content p { margin: 0 0 22px; max-width: 42ch; color: var(--muted); }
     #launch-button { min-height: 52px; padding-inline: 22px; gap: 24px; }
@@ -878,8 +878,31 @@
     .footer-tie { position: absolute; width: 19.77%; left: -4.65%; top: 50%; transform: translateY(-50%); }
 
     @media (prefers-reduced-motion: no-preference) {
-      .footer-tag { transition: transform .42s cubic-bezier(.2,.85,.35,1.2), filter .35s ease; }
-      .footer-back:is(:hover,:focus-visible) .footer-tag {
+      .footer-inner {
+        --pull: 0px;
+        --slack: 1;
+        --tug-duration: .46s cubic-bezier(.22,.84,.32,1.16);
+      }
+      .footer-inner:has(.footer-back:is(:hover, :focus-visible)) {
+        --pull: clamp(4px, .8vw, 10px);
+        --slack: .84;
+      }
+      .footer-inner:has(.footer-back:active) {
+        --pull: 3px;
+        --slack: .94;
+      }
+      /* The ribbon starts at the signature. Its far end travels with the eyelet. */
+      .footer-ribbon svg {
+        width: calc(100% + var(--pull));
+        transform: scaleY(var(--slack));
+        transform-origin: left center;
+        transition: width var(--tug-duration), transform var(--tug-duration);
+      }
+      .footer-tag, .footer-tie {
+        translate: var(--pull) 0;
+        transition: translate var(--tug-duration), transform var(--tug-duration), filter .35s ease;
+      }
+      .footer-back:is(:hover, :focus-visible) .footer-tag {
         transform: rotate(-2deg);
         filter: drop-shadow(2px 6px 5px #532c1724);
       }
