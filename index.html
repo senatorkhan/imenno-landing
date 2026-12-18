@@ -809,6 +809,9 @@
       display: grid;
       grid-template-columns: auto minmax(0, 1fr) auto;
       align-items: center;
+      border-top: var(--stroke) solid var(--rule);
+      border-top-color: color-mix(in srgb, var(--burgundy) 32%, var(--sand));
+      padding-top: clamp(24px, 2.5vw, 36px);
     }
 
     .footer-signature {
