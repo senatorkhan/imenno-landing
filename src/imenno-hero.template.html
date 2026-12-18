@@ -898,7 +898,7 @@
         --hero-cue-bottom: -24px;
         min-height: calc(var(--gift-stage) + 16px);
       }
-      .actions { margin-top: 28px; }
+      .actions { margin-top: 32px; }
     }
 
     @media (max-width: 355px) and (max-height: 760px) {
@@ -1082,6 +1082,7 @@
       .hero-description { margin-top: 12px; }
       .hero h1 { font-size: 2rem; }
       .hero .button { min-height: 46px; }
+      .art { --hero-cue-bottom: -22px; }
       .actions { margin-top: 30px; }
     }
     @media (max-width: 350px) {
@@ -1148,7 +1149,7 @@
           <p class="sr-only" id="gift-announcement" role="status"></p>
         </figure>
         <div class="actions">
-          <a class="button" href="#demo">Попробовать на примере<span class="arrow" aria-hidden="true">→</span></a>
+          <a class="button" href="#demo">Найти идею подарка<span class="arrow" aria-hidden="true">→</span></a>
         </div>
       </section>
     </div>
@@ -1177,8 +1178,8 @@
     </section>
     <section class="section-band selection-demo" id="demo" aria-labelledby="demo-title">
       <div class="site-shell">
-        <h2 class="section-title" id="demo-title">Для кого ищем подарок?</h2>
-        <p class="selection-intro">Выберите историю. За четыре шага найдём идею и объясним выбор.</p>
+        <h2 class="section-title" id="demo-title">Для кого подарок?</h2>
+        <p class="selection-intro">Выберите историю и ответьте на четыре вопроса.</p>
         <div class="demo-panel">
           <div class="quiz-stage">
             <div class="demo-tabs" role="group" aria-label="Выберите историю">
@@ -1224,7 +1225,7 @@
 
                 <div data-quiz-step="3" hidden>
                   <h3 tabindex="-1" data-quiz-heading id="quiz-history-title">Что ей уже дарили?</h3>
-                  <p class="quiz-hint">Можно отметить несколько вариантов или пропустить шаг.</p>
+                  <p class="quiz-hint">Можно выбрать несколько или пропустить шаг.</p>
                   <fieldset aria-labelledby="quiz-history-title">
                     <div class="quiz-options" id="quiz-history"></div>
                   </fieldset>
@@ -1292,7 +1293,7 @@
       <div class="process-inner site-shell site-grid">
         <div class="compare-copy">
           <h2 class="section-title" id="process-title">Коллега любит кофе. Что ей подарить?</h2>
-          <p>У коллеги день рождения. Бюджет до 3&nbsp;000&nbsp;₽. Выберите одну привычку и посмотрите, как она повлияет на выбор.</p>
+          <p>У коллеги день рождения. На подарок есть до 3&nbsp;000&nbsp;₽. Сравните, что ей подойдёт в каждом случае.</p>
           <div class="compare-choices" role="group" aria-label="Как коллега пьёт кофе?">
             <button type="button" data-compare="home-brew" aria-pressed="true">Заваривает кофе дома</button>
             <button type="button" data-compare="cafes" aria-pressed="false">Заходит в кофейню по пути</button>
@@ -1339,7 +1340,7 @@
       <div class="site-shell site-grid launch-content">
         <h2 class="section-title" id="launch-title">А кому вы хотите сделать подарок?</h2>
         <div>
-          <p>Вспомните, о чём вы говорили в прошлый раз. Может, человек рассказывал, чему хочет научиться или какую покупку откладывает?</p>
+          <p>О чём вы говорили в последний раз? Может, человек упомянул, чему хочет научиться или какую покупку откладывает?</p>
           <button class="button" id="launch-button" type="button" aria-haspopup="dialog" aria-controls="launch-dialog">Подобрать подарок<span class="arrow" aria-hidden="true">→</span></button>
         </div>
       </div>
@@ -1367,7 +1368,7 @@
         <dd id="why-reason"></dd>
       </div>
     </dl>
-    <a class="button" href="#demo" id="why-launch-button">Попробовать на примере</a>
+    <a class="button" href="#demo" id="why-launch-button">Найти идею подарка</a>
   </dialog>
 
   <dialog class="launch-dialog" id="launch-dialog" aria-labelledby="launch-dialog-title">
@@ -1487,8 +1488,8 @@ __SCENE__
         name: "Для Лены", model: "herb-kit", paper: ivory, ribbon: chocolate, tag: ivory,
         studio: { key: "#775C4D", rim: "#4F3932" },
         title: "Пряные травы в горшочках",
-        shortReason: "Лена любит свежий базилик, но целый пучок редко идёт в дело.",
-        context: "Для пасты Лене хватает пары листиков базилика. Если он растёт на подоконнике, можно срезать ровно столько, сколько нужно к ужину.",
+        shortReason: "Лена любит базилик, но для пасты ей хватает пары листьев.",
+        context: "Целый пучок базилика успевает завянуть в холодильнике. С куста на подоконнике Лена сможет срезать ровно столько, сколько нужно к ужину.",
         reason: "Уточните, хватит ли растениям света на кухне и нравится ли Лене за ними ухаживать.",
       },
       {
