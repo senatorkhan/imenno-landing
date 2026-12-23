@@ -1222,6 +1222,57 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; }
     }
+    /* Compact analytics choice. The quiz works with either option. */
+    #im-analytics {
+      color-scheme: light;
+      position: fixed;
+      z-index: 100;
+      inset: auto 0 max(16px, env(safe-area-inset-bottom)) 0;
+      width: min(930px, calc(100% - 32px));
+      margin-inline: auto;
+      max-height: 65svh;
+      overflow: auto;
+      padding: 16px 20px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      color: var(--chocolate);
+      box-shadow: 0 6px 32px #21141226;
+    }
+    #im-analytics:not([hidden]) { display: flex; align-items: center; gap: 22px; }
+    #im-analytics p { margin: 0; font: 400 15px/1.42 var(--font-body); }
+    #im-analytics .im-options { display: flex; flex: none; gap: 10px; }
+    #im-analytics button {
+      font: 500 15px/1.25 var(--font-body);
+      min-height: 44px;
+      padding: 9px 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--burgundy);
+      background: transparent;
+      color: var(--burgundy);
+    }
+    #im-analytics #im-allow { color: var(--paper); background: var(--burgundy); }
+    #im-analytics button:focus-visible { outline-color: var(--burgundy); }
+    #im-analytics button:hover { text-decoration: underline; text-underline-offset: 3px; }
+    #im-settings {
+      margin-top: 16px;
+      min-height: 44px;
+      padding: 0;
+      background: none;
+      border: 0;
+      color: var(--burgundy);
+      font: 400 14px/1.4 var(--font-body);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    html:has(#im-analytics:not([hidden])) { scroll-padding-bottom: 155px; }
+    @media (max-width: 760px) {
+      #im-analytics { width: min(480px, calc(100% - 24px)); padding: 14px 16px; }
+      #im-analytics:not([hidden]) { display: grid; gap: 12px; }
+      #im-analytics p { font-size: 14px; }
+      #im-analytics button { flex: 1; padding-inline: 6px; }
+      html:has(#im-analytics:not([hidden])) { scroll-padding-bottom: 210px; }
+    }
   </style>
 </head>
 <body>
@@ -1501,7 +1552,17 @@
         </svg>
       </a>
     </div>
+    <div class="site-shell">
+      <button type="button" id="im-settings" aria-controls="im-analytics" aria-expanded="false" hidden>Настройки аналитики</button>
+    </div>
   </footer>
+  <aside id="im-analytics" aria-label="Настройки аналитики" hidden>
+    <p>Можно включить Яндекс Метрику? С помощью файлов cookie мы узнаем, откуда приходят читатели и как они выбирают подарки. Подбор работает и без аналитики.</p>
+    <div class="im-options">
+      <button id="im-decline" type="button">Без аналитики</button>
+      <button id="im-allow" type="button">Разрешить</button>
+    </div>
+  </aside>
 
   <dialog class="why-dialog" id="gift-why" aria-labelledby="why-title">
     <form method="dialog"><button class="icon-button close" aria-label="Закрыть">×</button></form>
@@ -1537,7 +1598,7 @@
     <form class="launch-form" id="launch-form" method="dialog" autocomplete="off">
       <label for="launch-email">Сообщить вам о запуске?</label>
       <div class="launch-fields">
-        <input id="launch-email" type="email" aria-label="Ваша почта" placeholder="Ваша почта" aria-describedby="launch-note" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="254" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" required>
+        <input id="launch-email" class="ym-disable-keys ym-hide-content" type="email" aria-label="Ваша почта" placeholder="Ваша почта" aria-describedby="launch-note" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="254" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" required>
         <button class="button button--outline" type="submit">Сообщить мне</button>
       </div>
       <p class="launch-note" id="launch-note">Это пример формы. Мы не сохраняем адрес и не отправляем письма.</p>
@@ -1549,6 +1610,110 @@
     </div>
   </dialog>
 
+  <script id="imenno-metrika">
+  (() => {
+    const counter = 113776144;
+    const storageKey = "imenno.landing.analytics.v1";
+    const banner = document.getElementById("im-analytics");
+    const settings = document.getElementById("im-settings");
+    const allow = document.getElementById("im-allow");
+    const decline = document.getElementById("im-decline");
+    const seen = new Set();
+    let enabled = false;
+    let editing = false;
+
+    function showChoice(show) {
+      banner.hidden = !show;
+      settings.setAttribute("aria-expanded", String(show));
+    }
+
+    function send(method, ...args) {
+      if (!enabled || typeof window.ym !== "function") return;
+      try { window.ym(counter, method, ...args); } catch { /* Analytics must never block the demo. */ }
+    }
+
+    function start() {
+      if (enabled) return;
+      enabled = true;
+      // Queue the first page view and actions even on slow connections.
+      if (!window.ym) {
+        const ym = function () { (ym.a = ym.a || []).push(arguments); };
+        ym.l = Date.now();
+        window.ym = ym;
+        const tag = document.createElement("script");
+        tag.async = true;
+        tag.src = "https://mc.yandex.ru/metrika/tag.js?id=" + counter;
+        document.head.appendChild(tag);
+      }
+      send("init", {
+        accurateTrackBounce: true, webvisor: false, clickmap: false, trackHash: false,
+        trackLinks: false, disableYtm: true, url: location.href, referrer: document.referrer,
+        params: { imenno_page: "landing" }
+      });
+    }
+
+    function applyChoice(choice) {
+      showChoice(choice !== "yes" && choice !== "no");
+      if (choice === "yes") start();
+      else if (enabled) {
+        enabled = false;
+        // Unload the third-party script as well as stopping our own events.
+        window["disableYaCounter" + counter] = true;
+        location.reload();
+      }
+    }
+    function choose(choice) {
+      try { localStorage.setItem(storageKey, choice); } catch { /* Session-only choice. */ }
+      applyChoice(choice);
+      if (editing) settings.focus({ preventScroll: true });
+      editing = false;
+    }
+    let saved = null;
+    try { saved = localStorage.getItem(storageKey); } catch { /* Ask again if storage is unavailable. */ }
+    settings.hidden = false;
+    settings.addEventListener("click", () => {
+      editing = true;
+      showChoice(true);
+      (enabled ? decline : allow).focus({ preventScroll: true });
+    });
+    allow.addEventListener("click", () => choose("yes"));
+    decline.addEventListener("click", () => choose("no"));
+    window.addEventListener("storage", event => {
+      if (event.key === storageKey || event.key === null) applyChoice(event.newValue);
+    });
+    applyChoice(saved);
+
+    // Only fixed event names and the two demo story codes. Never send form fields.
+    const story = () => document.querySelector('[data-quiz-scenario][aria-pressed="true"]')?.dataset.quizScenario;
+    function track(name, scenario, once = false) {
+      if (!enabled) return;
+      const key = name + "/" + (scenario || "");
+      if (once && seen.has(key)) return;
+      if (once) seen.add(key);
+      const data = { imenno_step: name };
+      if (scenario === "close" || scenario === "colleague") data.imenno_story = scenario;
+      // Keep the steps available as visit parameters even without saved dashboard goals.
+      send("params", data);
+      send("reachGoal", name);
+    }
+    const quiz = document.getElementById("quiz-questions");
+    quiz.addEventListener("change", e => {
+      if (e.target.name === "quiz-clue") track("quiz_start", story(), true);
+      if (e.target.name === "quiz-occasion") track("quiz_occasion", story(), true);
+      if (e.target.name === "quiz-budget") track("quiz_budget", story(), true);
+    });
+    const result = document.getElementById("quiz-result");
+    result.addEventListener("imenno:quiz-celebrate", () => track("quiz_result", story()));
+    result.addEventListener("imenno:quiz-empty", () => track("quiz_empty", story()));
+    result.addEventListener("imenno:copied", e => track("idea_copy", e.detail));
+    document.getElementById("quiz-replace").addEventListener("click", () => track("quiz_replace", story()));
+    document.querySelectorAll('a[href="#demo"]').forEach(link => {
+      link.addEventListener("click", () => track("demo_click", link.dataset.story));
+    });
+    document.getElementById("launch-button").addEventListener("click", () => track("launch_click"));
+    document.getElementById("tags-download").addEventListener("click", () => track("tags_click"));
+  })();
+  </script>
   <script type="application/json" id="quiz-image-data">
     {
       "sleeve":"src/assets/imenno-demo-sleeve.jpg",
@@ -2025,6 +2190,8 @@
     focusResult();
     if (activeGift) {
       result.dispatchEvent(new CustomEvent("imenno:quiz-celebrate", { bubbles: true }));
+    } else {
+      result.dispatchEvent(new CustomEvent("imenno:quiz-empty"));
     }
   }
 
@@ -2126,6 +2293,7 @@
   revise.addEventListener("click", () => result.close("revise"));
   copy.addEventListener("click", async () => {
     const selected = activeGift;
+    const copiedStory = scenarioKey;
     if (!selected) return;
     const text = [
       selected.title + " · около " + money.format(selected.price),
@@ -2135,6 +2303,7 @@
     ].join("\n");
     try {
       await navigator.clipboard.writeText(text);
+      result.dispatchEvent(new CustomEvent("imenno:copied", { detail: copiedStory }));
       if (!result.open || selected !== activeGift) return;
       copy.textContent = "Скопировано";
       copyStatus.textContent = "Идею можно вставить в заметки или сообщение.";
@@ -2156,6 +2325,7 @@
     renderResult();
     focusResult();
     if (activeGift) animateIn(match);
+    else result.dispatchEvent(new CustomEvent("imenno:quiz-empty"));
   });
   result.addEventListener("close", () => {
     result.dispatchEvent(new CustomEvent("imenno:quiz-clear", { bubbles: true }));
