@@ -1,3 +1,4 @@
+# ИИ: Codex помог подготовить скрипт сборки. Запись №1 в README.
 """Build the landing page from the site template and assets."""
 
 from argparse import ArgumentParser

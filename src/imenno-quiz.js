@@ -16,10 +16,6 @@
   const position = find("quiz-position");
   const clueTitle = find("quiz-clue-title");
   const revise = find("quiz-revise");
-  const copy = find("quiz-copy");
-  const copyStatus = find("quiz-copy-status");
-  const manual = find("quiz-manual");
-  const manualText = find("quiz-copy-text");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const storyCopy = {
     close: ["Маше вы уже дарили книги.", "Где Маша читает?"],
@@ -34,7 +30,6 @@
   const next = find("quiz-next");
   const result = find("quiz-result");
   const resultContent = find("quiz-result-content");
-  const resultDetails = find("quiz-result-details");
   const match = find("quiz-match");
   const empty = find("quiz-empty");
   const edit = find("quiz-edit");
@@ -46,11 +41,6 @@
   const emptyTitle = find("quiz-empty-title");
   const resultPrice = find("quiz-result-price");
   const fit = find("quiz-fit");
-  const occasionReason = find("quiz-occasion-reason");
-  const budgetReason = find("quiz-budget-reason");
-  const excludedRow = find("quiz-excluded-row");
-  const excluded = find("quiz-excluded");
-  const check = find("quiz-check");
   const imageScript = find("quiz-image-data") || document.getElementById("quiz-image-data");
   const images = JSON.parse(imageScript?.textContent || "{}");
   const [readingPhoto, coffeePhoto] = Array.from(
@@ -68,7 +58,6 @@
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   });
-  const list = new Intl.ListFormat("ru-RU", { style: "long", type: "conjunction" });
   const nextLabel = next.textContent.trim() || "Дальше";
   const chosenScenario = scenarioButtons.find(button => button.getAttribute("aria-pressed") === "true");
   const lastStep = panels.length - 1;
@@ -177,16 +166,7 @@
     }
   }
 
-  function writeExcluded(scenario, state) {
-    const titles = scenario.gifts
-      .filter(gift => state.excluded.has(gift.id))
-      .map(gift => gift.historyLabel);
-    if (scenario.baselineHistory) titles.unshift(scenario.baselineHistory);
-    const historyText = list.format(titles);
-    excluded.textContent = historyText.charAt(0).toUpperCase() + historyText.slice(1) + ".";
-    excludedRow.hidden = titles.length === 0;
-  }
-
+  // ИИ: Codex помог с контроллером подбора. Запись №4 в README.
   function renderResult() {
     const state = getState();
     const scenario = getScenario();
@@ -200,13 +180,7 @@
     match.hidden = !activeGift;
     empty.hidden = Boolean(activeGift);
     replace.hidden = !activeGift;
-    copy.hidden = !activeGift;
     revise.hidden = Boolean(activeGift);
-    manual.hidden = true;
-    manualText.value = "";
-    copyStatus.textContent = "";
-    copy.textContent = "Скопировать идею";
-    resultDetails.open = false;
     find("quiz-dialog-title").textContent = scenarioKey === "close" ? "Подарок для Маши" : "Подарок для коллеги";
     if (!activeGift) {
       const higherBudget = demo.rank(scenarioKey, { ...answers, budget: 3000 })[0];
@@ -231,10 +205,6 @@
     resultTitle.textContent = activeGift.title;
     resultPrice.textContent = money.format(activeGift.price);
     fit.textContent = activeGift.fit[state.clue].text;
-    occasionReason.textContent = activeGift.occasions[state.occasion].text;
-    budgetReason.textContent = "До " + money.format(state.budget) + ". Цена в примере приблизительная.";
-    writeExcluded(scenario, state);
-    check.textContent = activeGift.check;
   }
 
   function focusResult() {
@@ -245,12 +215,13 @@
 
   function openResult() {
     renderResult();
-    resultDetails.open = false;
     result.returnValue = "";
     result.showModal();
     focusResult();
     if (activeGift) {
       result.dispatchEvent(new CustomEvent("imenno:quiz-celebrate", { bubbles: true }));
+    } else {
+      result.dispatchEvent(new CustomEvent("imenno:quiz-empty"));
     }
   }
 
@@ -350,29 +321,6 @@
     if (result.open) result.close("edit");
   });
   revise.addEventListener("click", () => result.close("revise"));
-  copy.addEventListener("click", async () => {
-    const selected = activeGift;
-    if (!selected) return;
-    const text = [
-      selected.title + " · около " + money.format(selected.price),
-      selected.fit[getState().clue].text,
-      selected.occasions[getState().occasion].text,
-      selected.check,
-    ].join("\n");
-    try {
-      await navigator.clipboard.writeText(text);
-      if (!result.open || selected !== activeGift) return;
-      copy.textContent = "Скопировано";
-      copyStatus.textContent = "Идею можно вставить в заметки или сообщение.";
-    } catch {
-      if (!result.open || selected !== activeGift) return;
-      manual.hidden = false;
-      manualText.value = text;
-      manualText.focus();
-      manualText.select();
-      manualText.scrollIntoView({ block: "nearest" });
-    }
-  });
   replace.addEventListener("click", event => {
     event.preventDefault();
     if (!result.open || !activeGift) return;
@@ -382,6 +330,7 @@
     renderResult();
     focusResult();
     if (activeGift) animateIn(match);
+    else result.dispatchEvent(new CustomEvent("imenno:quiz-empty"));
   });
   result.addEventListener("close", () => {
     result.dispatchEvent(new CustomEvent("imenno:quiz-clear", { bubbles: true }));

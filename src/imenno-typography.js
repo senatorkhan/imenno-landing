@@ -1,3 +1,4 @@
+// ИИ: Codex помог подготовить типографику. Запись №1 в README.
 (() => {
   const nbsp = "\u00a0";
   const copySelector = "h1, h2, h3, p, figcaption, dt, dd, legend, label, button, summary, a, .quiz-progress, .story-cta";

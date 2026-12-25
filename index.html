@@ -390,23 +390,6 @@
     .quiz-result .quiz-price { margin: 0; color: var(--burgundy); font-size: var(--type-ui); font-weight: 600; }
     .quiz-result .quiz-lead { margin: 16px 0 0; }
 
-    .quiz-details { margin-top: 12px; }
-    .quiz-details .disclosure-summary {
-      width: fit-content;
-      min-height: var(--touch-height);
-      color: var(--burgundy);
-    }
-
-    .quiz-factors { display: grid; gap: 8px; margin: 0 0 16px; }
-    .quiz-factors > div {
-      display: grid;
-      grid-template-columns: minmax(83px, .25fr) minmax(0, 1fr);
-      gap: 4px 12px;
-      padding-top: 8px;
-    }
-    .quiz-factors dt, .quiz-check strong { color: var(--burgundy); font-size: var(--type-caption); font-weight: 600; }
-    .quiz-factors dd, .quiz-result .quiz-check { margin: 0; font-size: var(--type-ui); line-height: 1.5; }
-    .quiz-check strong { display: block; margin-bottom: 2px; }
     .quiz-empty p { max-width: 46ch; margin: 0; }
 
     .gift-process {
@@ -436,7 +419,7 @@
 
     }
 
-    .copy, .actions { grid-column: 1 / span var(--half-grid); z-index: 1; }
+    .copy { grid-column: 1 / span var(--half-grid); z-index: 1; }
     .copy { grid-row: 2; align-self: end; padding-top: 24px; }
 
     .hero h1 {
@@ -453,16 +436,6 @@
       margin: 0;
       color: var(--soft-ivory);
       text-wrap: pretty;
-    }
-
-    .actions {
-      grid-row: 3;
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px 24px;
-      margin: 24px 0 0;
-      padding-bottom: 24px;
     }
 
     .hero-next {
@@ -520,7 +493,6 @@
 
     .button:hover { background: var(--burgundy-hover); }
     .button:focus-visible { outline-color: var(--burgundy); }
-    .hero .button:focus-visible { outline-color: var(--ivory); }
 
     .button--outline { color: var(--burgundy); background: var(--selected); }
     .button--outline:hover { color: var(--burgundy); background: var(--sand); }
@@ -762,7 +734,7 @@
       cursor: pointer;
     }
 
-    .launch-faq .disclosure-summary { justify-content: space-between; }
+    .launch-faq .disclosure-summary { justify-content: space-between; font-size: 1.125rem; line-height: 1.4; }
     .disclosure-summary:hover { color: var(--burgundy); }
     .disclosure-summary::-webkit-details-marker { display: none; }
 
@@ -821,7 +793,7 @@
       white-space: nowrap;
     }
 
-    .footer-signature > span:first-child {
+    .footer-signature > span:last-child {
       display: block;
       width: max-content;
       transform: rotate(-4deg);
@@ -979,7 +951,6 @@
       .visual { inset: -10px calc(-1 * var(--edge)) auto; height: calc(var(--gift-stage) - 7px); }
       .gift-trigger { inset: 4% -2% var(--hero-cue-bottom); }
       .gift-cue { right: 0; padding-right: 2px; }
-      .actions { margin-top: 40px; padding-bottom: 0; }
       .hero-next { inset-inline-start: 0; }
     }
 
@@ -993,7 +964,6 @@
     }
 
     @media (max-width: 355px) {
-      .actions { margin-top: 48px; }
       .art { --hero-cue-bottom: -44px; }
       .gift-cue { gap: 6px; font-size: .75rem; }
       .gift-cue-icon { width: 28px; height: 28px; }
@@ -1009,7 +979,6 @@
         --hero-cue-bottom: -24px;
         min-height: calc(var(--gift-stage) + 16px);
       }
-      .actions { margin-top: 32px; }
     }
 
     @media (max-width: 355px) and (max-height: 760px) {
@@ -1027,10 +996,8 @@
     .hero-description p[aria-hidden="true"] { visibility: hidden; opacity: 0; translate: 0 5px; }
     .gift-note { margin: 0; color: var(--soft-ivory); }
     .gift-note strong { display: block; color: var(--ivory); font-weight: 600; }
-    .hero .button { padding-inline: 22px; gap: 24px; min-height: 54px; background: var(--ivory); color: var(--burgundy); }
-    .hero .button:hover { background: var(--paper); }
     .arrow { font-size: 1.25rem; transition: translate .24s ease; line-height: 1; }
-    :is(.story-link, .hero .button):is(:hover,:focus-visible) .arrow { translate: 4px 0; }
+    .story-link:is(:hover,:focus-visible) .arrow { translate: 4px 0; }
     .story-link { position: relative; display: block; color: var(--burgundy); text-decoration: none; }
     .story-photo { display: block; overflow: hidden; }
     .situation-image { transition: scale .6s cubic-bezier(.25,.68,.3,1); }
@@ -1076,10 +1043,6 @@
     .quiz-option { line-height: 1.32; background: #F3EEE6; }
     .quiz-option:has(input:checked) { color: var(--burgundy); }
     #quiz-next { min-width: 45%; }
-    .quiz-result-actions { justify-content: flex-start; gap: 8px 24px; padding-block: 16px; }
-    .quiz-result-actions .button { margin-left: auto; min-width: 192px; }
-    #quiz-manual { font-size: var(--type-caption); margin-top: 12px; }
-    #quiz-copy-text { font: inherit; background: var(--field); color: inherit; padding: 8px; width: 100%; }
     .quiz-empty h3 { margin-bottom: 16px; }
     body:has(dialog[open]) { overflow: hidden; }
     .process-inner { row-gap: 28px; align-items: center; }
@@ -1108,7 +1071,7 @@
     .compare-photo { position: relative; background: var(--sand); aspect-ratio: 1.27; overflow: hidden; }
     .compare-photo img { object-position: center 51%; }
     .compare-title { display: flex; align-items: baseline; justify-content: space-between; margin: 24px 0 8px; gap: 10px; }
-    #compare-price { white-space: nowrap; color: var(--soft-ivory); font-size: var(--type-ui); }
+    #compare-price { white-space: nowrap; color: var(--soft-ivory); font-size: clamp(1.375rem, 1.9vw, 1.75rem); font-weight: 500; }
     .compare-result p { min-height: 4.65em; max-width: none; }
     .launch-done p { color: var(--muted); }
     .launch-dialog .launch-note { margin-top: 10px; }
@@ -1133,7 +1096,6 @@
     }
     @media (max-width: 760px) {
       .hero-description { margin-top: 16px; max-width: 44ch; }
-      .hero .button { width: 100%; min-height: 50px; }
       .hero h1 { font-size: clamp(2.15rem,10.1vw,3.15rem); }
       .story-cta { inset: auto auto 12px 12px; font-size: var(--type-caption); padding-inline: 12px; gap: 12px; }
       .situation h3 { margin-bottom: 10px; }
@@ -1158,11 +1120,6 @@
       .quiz-actions { margin-top: 16px; }
       #quiz-next { flex: 1; padding-inline: 8px; }
       #quiz-back { padding-right: 8px; }
-      .quiz-result-actions { display: grid; grid-template-columns: auto auto; padding-block: 10px; gap: 2px 8px; justify-content: stretch; }
-      .quiz-result-actions .button { grid-column: 1 / -1; grid-row: 1; min-width: 0; width: 100%; }
-      .quiz-result-actions .text-action { font-size: var(--type-caption); }
-      #quiz-replace { justify-self: end; }
-      .quiz-result-actions:has(#quiz-revise:not([hidden])) #quiz-edit { grid-column: 1/-1; justify-self: center; }
       .compare-copy h2 { max-width: none; margin-bottom: 14px; }
       .compare-choices { margin-top: 20px; max-width: none; }
       .compare-choices button { font-size: var(--type-ui); padding-block: 12px; }
@@ -1189,20 +1146,15 @@
       .quiz-questions h3 { font-size: 1.125rem; }
       .quiz-intro { font-size: .9375rem; }
       .quiz-progress { margin-block: 10px; }
-      .quiz-result-actions .text-action { font-size: .8125rem; }
       .hero-description { margin-top: 12px; }
       .hero h1 { font-size: 2rem; }
-      .hero .button { min-height: 46px; }
       .art { --hero-cue-bottom: -22px; }
-      .actions { margin-top: 30px; }
     }
     @media (max-width: 350px) {
       .quiz-stage { padding: 10px; }
       .quiz-intro { font-size: .875rem; }
       .demo-tab { padding: 6px; }
       #quiz-back { padding-right: 0; }
-      .quiz-result-actions { padding-inline: 12px; }
-      .quiz-result-actions .text-action { font-size: .75rem; }
       .quiz-option { font-size: .9375rem; }
       .gift-why-trigger { font-size: .8125rem; }
     }
@@ -1273,9 +1225,31 @@
       #im-analytics button { flex: 1; padding-inline: 6px; }
       html:has(#im-analytics:not([hidden])) { scroll-padding-bottom: 210px; }
     }
+    /* ИИ: Codex помог с оптическими полями Prata и правками интерфейса. Запись №6 в README. */
+    .hero h1 span:first-child { margin-inline-start: .021em; }
+    .hero h1 span:nth-child(2) { margin-inline-start: -.027em; }
+    .hero h1 span:nth-child(3) { margin-inline-start: -.043em; }
+    .section-title { margin-inline-start: -.04em; }
+    #demo-title { margin-inline-start: .045em; }
+    #faq-title { margin-inline-start: -.016em; }
+    #launch-title { margin-inline-start: .028em; }
+    .quiz-result-header form { margin-inline-end: -17px; }
+    .close { right: max(0px, calc(var(--panel-space) - 17px)); }
+    @media (max-width: 620px) { .launch-dialog .close { right: 3px; } }
+    .quiz-result-actions { justify-content: end; gap: 12px; padding-block: 18px; }
+    .quiz-result-actions .button { min-width: 200px; }
+    .signed-name { display: flex; align-items: flex-end; margin-left: -3%; margin-bottom: 6px; }
+    .signed-name .footer-wordmark { width: 100%; margin: 0; }
+    @media (max-width: 760px) {
+      .hero { padding-bottom: 62px; }
+      .quiz-result-actions { display: grid; grid-template-columns: 1fr; gap: 8px; padding-block: 12px; }
+      .quiz-result-actions .button { min-width: 0; width: 100%; }
+      .compare-title { flex-wrap: wrap; }
+    }
   </style>
 </head>
 <body>
+  <!-- ИИ: Codex помог собрать разметку и стили. Запись №1 в README. -->
   <main class="landing">
     <div class="page">
       <div class="studio-light is-visible" aria-hidden="true"></div>
@@ -1310,9 +1284,6 @@
           <button class="text-action text-action--inverse gift-why-trigger" type="button" id="gift-why-trigger" aria-haspopup="dialog" aria-controls="gift-why" hidden>Почему этот подарок?</button>
           <p class="sr-only" id="gift-announcement" role="status"></p>
         </figure>
-        <div class="actions">
-          <a class="button" href="#demo">Найти идею подарка<span class="arrow" aria-hidden="true">→</span></a>
-        </div>
       </section>
     </div>
     <section class="section-band situations" id="situations" aria-labelledby="situations-title">
@@ -1416,21 +1387,6 @@
                   <h3 class="section-subtitle" tabindex="-1" id="quiz-result-title"></h3>
                   <p class="quiz-price">≈ <span id="quiz-result-price"></span></p>
                   <p class="quiz-lead" id="quiz-fit"></p>
-                  <div id="quiz-manual" hidden>
-                    <label for="quiz-copy-text">Скопируйте выделенный текст</label>
-                    <textarea readonly id="quiz-copy-text" rows="4"></textarea>
-                  </div>
-                  <details class="disclosure quiz-details" id="quiz-result-details">
-                    <summary class="disclosure-summary">Что стоит учесть<span class="disclosure-icon" aria-hidden="true"></span></summary>
-                    <div class="disclosure-content">
-                      <dl class="quiz-factors">
-                        <div><dt>Как подарить</dt><dd id="quiz-occasion-reason"></dd></div>
-                        <div><dt>Бюджет</dt><dd id="quiz-budget-reason"></dd></div>
-                        <div id="quiz-excluded-row" hidden><dt>Уже дарили</dt><dd id="quiz-excluded"></dd></div>
-                      </dl>
-                      <p class="quiz-check"><strong>Перед покупкой</strong><span id="quiz-check"></span></p>
-                    </div>
-                  </details>
                 </div>
               </div>
               <div class="quiz-empty" id="quiz-empty" hidden>
@@ -1439,12 +1395,10 @@
               </div>
             </div>
             <div class="quiz-result-actions">
-              <button class="text-action" id="quiz-edit" type="button">Изменить ответы</button>
-              <button class="text-action" id="quiz-replace" type="button" hidden>Такое уже дарили</button>
-              <button class="button" id="quiz-copy" type="button" hidden>Скопировать идею</button>
+              <button class="button" id="quiz-replace" type="button" hidden>Такое уже дарили</button>
               <button class="button" id="quiz-revise" type="button" hidden>Что уже дарили?</button>
+              <button class="button button--outline" id="quiz-edit" type="button">Изменить ответы</button>
             </div>
-            <p class="sr-only" role="status" id="quiz-copy-status"></p>
           </dialog>
           <p class="sr-only" id="quiz-status" role="status"></p>
         </div>
@@ -1512,8 +1466,8 @@
   <footer class="landing-footer">
     <div class="footer-inner site-shell">
       <p class="footer-signature">
-        <span>С теплом,</span>
-        <span class="footer-wordmark" role="img" aria-label="Именно"></span>
+        <span class="signed-name"><span class="footer-wordmark" role="img" aria-label="Именно"></span>,</span>
+        <span>С теплом</span>
       </p>
       <div class="footer-ribbon" aria-hidden="true">
         <svg class="ribbon-long" viewBox="0 0 800 108" preserveAspectRatio="none" fill="currentColor">
@@ -1581,6 +1535,7 @@
     <a class="button" href="#demo" id="why-launch-button">Найти идею подарка</a>
   </dialog>
 
+  <!-- ИИ: Codex помог подготовить демонстрационную форму и бирки. Запись №7 в README. -->
   <dialog class="launch-dialog" id="launch-dialog" aria-labelledby="launch-dialog-title">
     <form method="dialog"><button class="icon-button close" aria-label="Закрыть">×</button></form>
     <h2 class="section-subtitle" id="launch-dialog-title" tabindex="-1" autofocus>Ой, персональный подбор пока недоступен</h2>
@@ -1612,6 +1567,7 @@
 
   <script id="imenno-metrika">
   (() => {
+    // ИИ: Codex помог подключить Метрику с выбором пользователя. Запись №5 в README.
     const counter = 113776144;
     const storageKey = "imenno.landing.analytics.v1";
     const banner = document.getElementById("im-analytics");
@@ -1705,7 +1661,6 @@
     const result = document.getElementById("quiz-result");
     result.addEventListener("imenno:quiz-celebrate", () => track("quiz_result", story()));
     result.addEventListener("imenno:quiz-empty", () => track("quiz_empty", story()));
-    result.addEventListener("imenno:copied", e => track("idea_copy", e.detail));
     document.getElementById("quiz-replace").addEventListener("click", () => track("quiz_replace", story()));
     document.querySelectorAll('a[href="#demo"]').forEach(link => {
       link.addEventListener("click", () => track("demo_click", link.dataset.story));
@@ -1725,6 +1680,7 @@
     }
   </script>
   <script>
+// ИИ: Codex помог подготовить правила подбора. Запись №4 в README.
 (() => {
   'use strict';
 
@@ -1955,10 +1911,6 @@
   const position = find("quiz-position");
   const clueTitle = find("quiz-clue-title");
   const revise = find("quiz-revise");
-  const copy = find("quiz-copy");
-  const copyStatus = find("quiz-copy-status");
-  const manual = find("quiz-manual");
-  const manualText = find("quiz-copy-text");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const storyCopy = {
     close: ["Маше вы уже дарили книги.", "Где Маша читает?"],
@@ -1973,7 +1925,6 @@
   const next = find("quiz-next");
   const result = find("quiz-result");
   const resultContent = find("quiz-result-content");
-  const resultDetails = find("quiz-result-details");
   const match = find("quiz-match");
   const empty = find("quiz-empty");
   const edit = find("quiz-edit");
@@ -1985,11 +1936,6 @@
   const emptyTitle = find("quiz-empty-title");
   const resultPrice = find("quiz-result-price");
   const fit = find("quiz-fit");
-  const occasionReason = find("quiz-occasion-reason");
-  const budgetReason = find("quiz-budget-reason");
-  const excludedRow = find("quiz-excluded-row");
-  const excluded = find("quiz-excluded");
-  const check = find("quiz-check");
   const imageScript = find("quiz-image-data") || document.getElementById("quiz-image-data");
   const images = JSON.parse(imageScript?.textContent || "{}");
   const [readingPhoto, coffeePhoto] = Array.from(
@@ -2007,7 +1953,6 @@
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   });
-  const list = new Intl.ListFormat("ru-RU", { style: "long", type: "conjunction" });
   const nextLabel = next.textContent.trim() || "Дальше";
   const chosenScenario = scenarioButtons.find(button => button.getAttribute("aria-pressed") === "true");
   const lastStep = panels.length - 1;
@@ -2116,16 +2061,7 @@
     }
   }
 
-  function writeExcluded(scenario, state) {
-    const titles = scenario.gifts
-      .filter(gift => state.excluded.has(gift.id))
-      .map(gift => gift.historyLabel);
-    if (scenario.baselineHistory) titles.unshift(scenario.baselineHistory);
-    const historyText = list.format(titles);
-    excluded.textContent = historyText.charAt(0).toUpperCase() + historyText.slice(1) + ".";
-    excludedRow.hidden = titles.length === 0;
-  }
-
+  // ИИ: Codex помог с контроллером подбора. Запись №4 в README.
   function renderResult() {
     const state = getState();
     const scenario = getScenario();
@@ -2139,13 +2075,7 @@
     match.hidden = !activeGift;
     empty.hidden = Boolean(activeGift);
     replace.hidden = !activeGift;
-    copy.hidden = !activeGift;
     revise.hidden = Boolean(activeGift);
-    manual.hidden = true;
-    manualText.value = "";
-    copyStatus.textContent = "";
-    copy.textContent = "Скопировать идею";
-    resultDetails.open = false;
     find("quiz-dialog-title").textContent = scenarioKey === "close" ? "Подарок для Маши" : "Подарок для коллеги";
     if (!activeGift) {
       const higherBudget = demo.rank(scenarioKey, { ...answers, budget: 3000 })[0];
@@ -2170,10 +2100,6 @@
     resultTitle.textContent = activeGift.title;
     resultPrice.textContent = money.format(activeGift.price);
     fit.textContent = activeGift.fit[state.clue].text;
-    occasionReason.textContent = activeGift.occasions[state.occasion].text;
-    budgetReason.textContent = "До " + money.format(state.budget) + ". Цена в примере приблизительная.";
-    writeExcluded(scenario, state);
-    check.textContent = activeGift.check;
   }
 
   function focusResult() {
@@ -2184,7 +2110,6 @@
 
   function openResult() {
     renderResult();
-    resultDetails.open = false;
     result.returnValue = "";
     result.showModal();
     focusResult();
@@ -2291,31 +2216,6 @@
     if (result.open) result.close("edit");
   });
   revise.addEventListener("click", () => result.close("revise"));
-  copy.addEventListener("click", async () => {
-    const selected = activeGift;
-    const copiedStory = scenarioKey;
-    if (!selected) return;
-    const text = [
-      selected.title + " · около " + money.format(selected.price),
-      selected.fit[getState().clue].text,
-      selected.occasions[getState().occasion].text,
-      selected.check,
-    ].join("\n");
-    try {
-      await navigator.clipboard.writeText(text);
-      result.dispatchEvent(new CustomEvent("imenno:copied", { detail: copiedStory }));
-      if (!result.open || selected !== activeGift) return;
-      copy.textContent = "Скопировано";
-      copyStatus.textContent = "Идею можно вставить в заметки или сообщение.";
-    } catch {
-      if (!result.open || selected !== activeGift) return;
-      manual.hidden = false;
-      manualText.value = text;
-      manualText.focus();
-      manualText.select();
-      manualText.scrollIntoView({ block: "nearest" });
-    }
-  });
   replace.addEventListener("click", event => {
     event.preventDefault();
     if (!result.open || !activeGift) return;
@@ -2346,6 +2246,7 @@
 
   </script>
   <script>
+// ИИ: Codex помог подготовить модели подарков. Запись №3 в README.
 (() => {
   'use strict';
 
@@ -2679,6 +2580,7 @@
 
   </script>
   <script>
+// ИИ: Codex помог подготовить отрисовку коробки. Запись №3 в README.
 (() => {
   'use strict';
 
@@ -3744,6 +3646,7 @@
       confettiFront.replaceChildren();
     }
 
+    // ИИ: Codex помог рассчитать движение конфетти. Запись №3 в README.
     function scatterPaper(surface, backLayer, frontLayer = backLayer) {
       if (motion.matches) return;
       const bounds = surface.getBoundingClientRect();
@@ -3757,7 +3660,7 @@
         { name: "flag", width: .79, height: 1.49 },
       ];
 
-      for (let index = 0; index < 27; index++) {
+      for (let index = 0; index < 35; index++) {
         const spread = (index * .61803398875) % 1;
         const row = ((index * 11 + 5) % 29) / 28;
         const wind = ((index * 7 + 3) % 31) / 30 - .5;
@@ -3994,6 +3897,7 @@
     })();
   </script>
   <script>
+// ИИ: Codex помог подготовить типографику. Запись №1 в README.
 (() => {
   const nbsp = "\u00a0";
   const copySelector = "h1, h2, h3, p, figcaption, dt, dd, legend, label, button, summary, a, .quiz-progress, .story-cta";

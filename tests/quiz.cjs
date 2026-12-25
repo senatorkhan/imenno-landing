@@ -1,3 +1,4 @@
+// ИИ: Codex помог подготовить тесты подбора. Запись №4 в README.
 // Run with "node tests/quiz.cjs". No browser or external package is needed.
 const assert = require("node:assert/strict");
 global.window = {};

@@ -1,3 +1,4 @@
+# ИИ: Codex помог подготовить локальный сервер. Запись №1 в README.
 """Preview the static «Именно» landing page on localhost."""
 
 import argparse
